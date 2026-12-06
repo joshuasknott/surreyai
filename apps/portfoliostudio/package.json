@@ -37,6 +37,11 @@
     "react-router-dom": "7.18.4",
     "zod": "4.6.7"
   },
+  "overrides": {
+    "miniflare": {
+      "ws": "8.23.1"
+    }
+  },
   "devDependencies": {
     "@playwright/test": "1.64.1",
     "@types/node": "26.6.5",
