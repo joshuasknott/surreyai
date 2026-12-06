@@ -19,7 +19,7 @@
     "@vercel/blob": "^2.9.0",
     "animejs": "^4.4.1",
     "astro": "~7.4.13",
-    "convex": "^1.37.0",
+    "convex": "^1.51.0",
     "lucide-astro": "^0.556.0",
     "sharp": "^0.35.5",
     "tailwindcss": "^4.2.4",

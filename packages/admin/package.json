@@ -11,6 +11,6 @@
     "./types": "./src/types.ts"
   },
   "dependencies": {
-    "convex": "^1.37.0"
+    "convex": "^1.51.0"
   }
 }
