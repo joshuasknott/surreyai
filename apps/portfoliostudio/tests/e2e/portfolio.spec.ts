@@ -221,6 +221,60 @@ test("editor supports direct edits, style changes, sections and undo", async ({
   await expect(experienceRow).not.toHaveClass(/hidden-section/);
 });
 
+test("editor pastes at the caret in an inline heading", async ({ page }) => {
+  const { canvas } = await completeManualOnboarding(page);
+  const title = canvas.locator('h1[contenteditable="true"]');
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.evaluate(() => navigator.clipboard.writeText("creative "));
+  await title.focus();
+  await title.evaluate((element) => {
+    element.ownerDocument
+      .getSelection()!
+      .collapse(element.firstChild!, "Software ".length);
+  });
+  await page.keyboard.press("Control+V");
+  await expect(title).toHaveText("Software creative engineering student");
+  await page.keyboard.insertText("and ");
+  await title.blur();
+  await page.reload();
+  await expect(title).toHaveText("Software creative and engineering student");
+});
+
+test("editor replaces only selected text with plain text in an inline paragraph", async ({
+  page,
+}) => {
+  const { canvas } = await completeManualOnboarding(page);
+  const paragraph = canvas.locator(
+    '.pf-hero-copy p[data-field="body"][contenteditable="true"]',
+  );
+  await expect(paragraph).toHaveText(
+    "I build clear tools for people who are learning.",
+  );
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.evaluate(() =>
+    navigator.clipboard.write([
+      new ClipboardItem({
+        "text/plain": new Blob(["helpful"], { type: "text/plain" }),
+        "text/html": new Blob(["<b>helpful</b>"], { type: "text/html" }),
+      }),
+    ]),
+  );
+  await paragraph.focus();
+  await paragraph.evaluate((element) => {
+    element.ownerDocument.getSelection()!.setBaseAndExtent(
+      element.firstChild!,
+      "I build ".length,
+      element.firstChild!,
+      "I build clear".length,
+    );
+  });
+  await page.keyboard.press("Control+V");
+  await expect(paragraph).toHaveText(
+    "I build helpful tools for people who are learning.",
+  );
+  await expect(paragraph.locator("*")).toHaveCount(0);
+});
+
 test("editor mobile preview and local website exports work", async ({
   page,
 }, testInfo) => {

@@ -138,8 +138,17 @@ function TextField({
         editable
           ? (event) => {
               event.preventDefault();
-              event.currentTarget.textContent =
-                event.clipboardData.getData("text/plain");
+              const field = event.currentTarget;
+              const selection = field.ownerDocument.getSelection();
+              const text = event.clipboardData.getData("text/plain");
+              if (!text || !selection?.rangeCount) return;
+              const range = selection.getRangeAt(0);
+              if (!field.contains(range.commonAncestorContainer)) return;
+
+              range.deleteContents();
+              const inserted = field.ownerDocument.createTextNode(text);
+              range.insertNode(inserted);
+              selection.collapse(inserted, inserted.length);
             }
           : undefined
       }
