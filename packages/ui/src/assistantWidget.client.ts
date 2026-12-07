@@ -1,3 +1,5 @@
+import { serializeAssistantRequest, type AssistantChatMessage } from './assistantRequest';
+
 export function initSocietyAssistant(root: Element | null, options: { open?: boolean } = {}) {
   if (!(root instanceof HTMLElement) || root.dataset.initialized === 'true') return;
   const widgetRoot = root;
@@ -18,7 +20,7 @@ export function initSocietyAssistant(root: Element | null, options: { open?: boo
   const welcome = root.querySelector<HTMLElement>('.assistant-welcome');
   const startersEl = root.querySelector<HTMLElement>('.assistant-starters');
   const recovery = root.querySelector<HTMLElement>('.assistant-recovery');
-  const messages: Array<{ role: 'user' | 'assistant'; content: string }> = [];
+  const messages: AssistantChatMessage[] = [];
   let lastFocus: Element | null = null;
   let isSending = false;
 
@@ -116,14 +118,14 @@ export function initSocietyAssistant(root: Element | null, options: { open?: boo
     }
 
     appendMessage('user', text);
-    messages.push({ role: 'user', content: text });
+    const userMessage: AssistantChatMessage = { role: 'user', content: text };
     const loading = appendMessage('loading', `${shortName} assistant is thinking...`);
 
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages }),
+        body: serializeAssistantRequest([...messages, userMessage]),
       });
       const data = await response.json().catch(() => ({}));
 
@@ -140,7 +142,8 @@ export function initSocietyAssistant(root: Element | null, options: { open?: boo
       if (typeof data.message === 'string') {
         const reply = data.message.trim();
         appendMessage('assistant', reply || `I could not answer that from the ${societyName} context right now.`);
-        messages.push({ role: 'assistant', content: reply });
+        messages.push(userMessage);
+        if (reply) messages.push({ role: 'assistant', content: reply });
         return;
       }
 
