@@ -51,9 +51,10 @@ async function serveArchive(buffer: Buffer) {
   return {
     url: `http://127.0.0.1:${address.port}/index.html`,
     close: () =>
-      new Promise<void>((resolve, reject) =>
-        server.close((error) => (error ? reject(error) : resolve())),
-      ),
+      new Promise<void>((resolve, reject) => {
+        server.close((error) => (error ? reject(error) : resolve()));
+        server.closeAllConnections();
+      }),
   };
 }
 
