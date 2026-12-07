@@ -52,6 +52,30 @@ async function completeManualOnboarding(page: Page, name = "Jordan Lee") {
   return { canvas, id: page.url().split("/").pop()! };
 }
 
+for (const dismissWith of ["an outside click", "Escape"]) {
+  test(`Dashboard options close with ${dismissWith}`, async ({ page }) => {
+    await completeManualOnboarding(page);
+    await page.goto("/dashboard");
+
+    const trigger = page.getByRole("button", { name: "Options for Jordan Lee" });
+    const settings = page.getByRole("link", { name: "Settings", exact: true });
+    await trigger.click();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(settings).toBeVisible();
+
+    if (dismissWith === "Escape") {
+      await settings.focus();
+      await page.keyboard.press("Escape");
+    } else {
+      await page.getByRole("heading", { level: 1 }).click();
+    }
+
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(settings).toBeHidden();
+    if (dismissWith === "Escape") await expect(trigger).toBeFocused();
+  });
+}
+
 test("landing page exposes all ten designs and remains usable on mobile", async ({
   page,
 }, testInfo) => {
