@@ -481,6 +481,37 @@ for (const site of sites.filter(site => site.key === 'ai')) {
       expect(attempts).toBe(3);
     });
 
+    test('assistant reply keeps focus where the visitor moved it during a send', async ({ page }) => {
+      let releaseResponse!: () => void;
+      let responseGate = new Promise<void>((resolve) => { releaseResponse = resolve; });
+      await page.route('**/api/assistant/chat', async (route) => {
+        await responseGate;
+        await route.fulfill({ status: 200, json: { message: 'Find confirmed dates on the Events page.' } });
+      });
+      await page.goto(site.origin, { waitUntil: 'domcontentloaded' });
+      const widget = page.locator('[data-assistant-widget]');
+      const input = widget.locator('.assistant-input');
+      const close = widget.locator('.assistant-close');
+      const replies = widget.locator('.assistant-message.assistant');
+      await widget.locator('.assistant-toggle').click();
+
+      await input.fill('What events are coming up?');
+      await widget.locator('.assistant-send').click();
+      await expect(input).toBeDisabled();
+      releaseResponse();
+      await expect(replies).toHaveCount(1);
+      await expect(input).toBeFocused();
+
+      responseGate = new Promise<void>((resolve) => { releaseResponse = resolve; });
+      await input.fill('Where are the confirmed dates?');
+      await input.press('Enter');
+      await expect(input).toBeDisabled();
+      await close.focus();
+      releaseResponse();
+      await expect(replies).toHaveCount(2);
+      await expect(close).toBeFocused();
+    });
+
     test('assistant renders verified reply links as safe, clickable anchors', async ({ page }) => {
       await page.route('**/api/assistant/chat', async (route) => {
         await route.fulfill({
