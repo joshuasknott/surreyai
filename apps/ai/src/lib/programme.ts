@@ -15,3 +15,9 @@ export function upcomingActivities(items: PublicActivity[], today = londonToday(
   return items.filter(item => item.kind !== 'project' && item.date >= today)
     .sort((a, b) => `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`));
 }
+export function programmeKey(events: readonly PublicActivity[]): string {
+  return JSON.stringify(events.map(item => [
+    item.id, item.kind, activityKind(item), item.title, item.description,
+    item.date, item.startTime, item.endTime, item.location,
+  ]));
+}

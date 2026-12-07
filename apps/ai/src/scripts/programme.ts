@@ -1,8 +1,8 @@
-import { activityDate, activityKind, upcomingActivities, type PublicActivity } from '../lib/programme';
+import { activityDate, activityKind, programmeKey, upcomingActivities, type PublicActivity } from '../lib/programme';
 
 const eventList = document.querySelector<HTMLElement>('[data-programme] [data-programme-events]');
 if (eventList) {
-  const arrow = eventList.querySelector('.programme-link svg')!;
+  const arrow = eventList.querySelector('.programme-link svg');
 
   // Refresh only the public whitelist. This also updates an already-open homepage after unpublishing.
   const refresh = async () => {
@@ -11,11 +11,14 @@ if (eventList) {
       if (!response.ok) return;
       const activities: PublicActivity[] = await response.json();
       const events = upcomingActivities(activities).slice(0, 4);
+      const key = programmeKey(events);
+      if (key === eventList.dataset.programmeKey) return;
+
       const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text: string, className?: string) => { const node = document.createElement(tag); node.textContent = text; if (className) node.className = className; return node; };
       const programmeLink = (text: string, href: string) => {
-        const link = el('a', `${text} `, 'programme-link');
+        const link = el('a', text, 'programme-link');
         link.href = href;
-        link.append(arrow.cloneNode(true));
+        if (arrow) link.append(' ', arrow.cloneNode(true));
         return link;
       };
       const rows: HTMLElement[] = [];
@@ -29,8 +32,8 @@ if (eventList) {
         const empty = el('div', '', 'programme-empty'); empty.append(el('h3', 'The next date is taking shape.'), el('p', 'We’ll post confirmed workshops, talks and hackathons here. Join our WhatsApp for society updates.'));
         const link = programmeLink('Join the WhatsApp', 'https://chat.whatsapp.com/HUQ8KayHBwXJsFYaRFk9Ge'); link.target = '_blank'; link.rel = 'noopener noreferrer'; empty.append(link); rows.push(empty);
       }
-      if (rows.length === eventList.children.length && rows.every((row, i) => row.isEqualNode(eventList.children[i]))) return;
       eventList.replaceChildren(...rows);
+      eventList.dataset.programmeKey = key;
     } catch { /* Keep the server-rendered public content when the network is unavailable. */ }
   };
   void refresh(); window.addEventListener('focus', () => void refresh());
