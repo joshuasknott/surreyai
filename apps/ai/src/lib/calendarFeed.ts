@@ -11,7 +11,7 @@ export function calendarFeed(items: PublicActivity[], origin: string, now = new 
     if (!item.date) continue;
     lines.push('BEGIN:VEVENT', `UID:${item.id}@surreyaisociety.org`, `DTSTAMP:${now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')}`,
       item.startTime ? `DTSTART;TZID=Europe/London:${timestamp(item.date, item.startTime)}` : `DTSTART;VALUE=DATE:${item.date.replaceAll('-', '')}`,
-      ...(item.endTime ? [`DTEND;TZID=Europe/London:${timestamp(item.date, item.endTime)}`] : []),
+      ...(item.startTime && item.endTime ? [`DTEND;TZID=Europe/London:${timestamp(item.date, item.endTime)}`] : []),
       `SUMMARY:${escape(item.title)}`, `DESCRIPTION:${escape(item.description)}`, `LOCATION:${escape(item.location)}`, `URL:${origin}/activities/${item.id}`, 'END:VEVENT');
   }
   lines.push('END:VCALENDAR');
