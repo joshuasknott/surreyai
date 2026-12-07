@@ -42,7 +42,7 @@ export function initSocietyAssistant(root: Element | null, options: { open?: boo
   });
 
   input?.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' && !event.shiftKey) {
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
       event.preventDefault();
       submitMessage(input.value || '');
     }
@@ -153,10 +153,16 @@ export function initSocietyAssistant(root: Element | null, options: { open?: boo
       appendMessage('error', 'The assistant is unavailable right now. Please try again shortly or use the site links.');
       if (recovery) recovery.hidden = false;
     } finally {
+      const restoreComposerFocus = !panel?.hidden && isFocusUnclaimed();
       isSending = false;
       setDisabled(false);
-      if (!panel?.hidden) input?.focus();
+      if (restoreComposerFocus) input?.focus();
     }
+  }
+
+  function isFocusUnclaimed() {
+    const active = document.activeElement;
+    return !active || active === document.body || active.matches(':disabled');
   }
 
   function appendMessage(role: 'user' | 'assistant' | 'loading' | 'error', text: string) {
