@@ -40,7 +40,7 @@ export function initSocietyAssistant(root: Element | null, options: { open?: boo
   });
 
   input?.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' && !event.shiftKey) {
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
       event.preventDefault();
       submitMessage(input.value || '');
     }
