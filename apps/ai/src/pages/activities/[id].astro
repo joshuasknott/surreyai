@@ -14,7 +14,7 @@ if (!item) Astro.response.status = 404;
 ---
 <Layout title={item?.title || 'Activity not found'} description={item?.description.slice(0, 160) || 'This activity is not currently published.'}>
   <article class="activity-detail">
-    <a class="programme-link" href="/#programme"><ArrowLeft size={18} aria-hidden="true" />All activities</a>
+    <a class="programme-link" href="/activities"><ArrowLeft size={18} aria-hidden="true" />All activities</a>
     {item ? <>
       <h1>{item.title}</h1>
       <div class="activity-info"><span>{activityKind(item)}</span>{item.date && <time datetime={item.date}>{activityDate(item.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</time>}{item.startTime && <span>{item.startTime}{item.endTime && `–${item.endTime}`} (Europe/London)</span>}{item.location && <span>{item.location}</span>}</div>
