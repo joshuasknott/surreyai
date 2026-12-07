@@ -115,3 +115,20 @@ test('all resources and Portfolio Studio remain available without JavaScript', a
     await context.close();
   }
 });
+
+test('resource badges mark only planned AI+ resources as planned', async ({ page }) => {
+  await page.goto(`${aiOrigin}/resources`, { waitUntil: 'domcontentloaded' });
+
+  const badges = await page.locator('.resource-card').evaluateAll((cards) => cards.map((card) => [
+    card.querySelector('h3')?.textContent?.trim(),
+    card.querySelector('.resource-card__badge')?.textContent?.trim(),
+  ]));
+  expect(badges).toEqual([
+    ['AI Learning Guides', 'Free'],
+    ['Project Starters', 'Free'],
+    ['Workshop Materials', 'Free'],
+    ['Portfolio Studio', 'AI+'],
+    ['Internship Tracker', 'AI+ planned'],
+    ['Automation Library', 'AI+ planned'],
+  ]);
+});

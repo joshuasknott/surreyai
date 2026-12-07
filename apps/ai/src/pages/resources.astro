@@ -43,7 +43,7 @@ import '../styles/resources.css';
                 {resource.icon === 'workflow' && <Workflow size={38} strokeWidth={1.8} />}
               </span>
               <span class:list={['resource-card__badge', resource.access === 'ai-plus' && 'resource-card__badge--plus']}>
-                {resource.access === 'free' ? 'Free' : resource.status === 'available' ? 'AI+ planned' : 'AI+'}
+                {resource.access === 'free' ? 'Free' : resource.status === 'planned' ? 'AI+ planned' : 'AI+'}
               </span>
             </div>
             <h3>{resource.title}</h3>
