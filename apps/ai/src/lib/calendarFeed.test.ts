@@ -16,6 +16,11 @@ describe('public calendar feed', () => {
   it('does not invent dates for ongoing projects', () => {
     expect(calendarFeed([{ ...item, kind: 'project', date: '' }], 'https://example.test')).not.toContain('BEGIN:VEVENT');
   });
+  it('exports a dated project with only an end time as an all-day event', () => {
+    const feed = calendarFeed([{ ...item, kind: 'project', startTime: '' }], 'https://example.test');
+    expect(feed).toContain('DTSTART;VALUE=DATE:20261029\r\n');
+    expect(feed).not.toMatch(/\r\nDTEND[;:]/);
+  });
   it('escapes standalone carriage returns in public text', () => {
     const feed = calendarFeed([{ ...item, description: 'Hello\rBEGIN:VEVENT' }], 'https://example.test');
     expect(feed).toContain('DESCRIPTION:Hello\\nBEGIN:VEVENT');
