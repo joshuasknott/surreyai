@@ -1,5 +1,6 @@
 import { test, expect, type Page, type TestInfo } from "@playwright/test";
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
+import JSZip from "jszip";
 
 test.describe("Retina public branding", () => {
   test.use({ deviceScaleFactor: 2 });
@@ -235,6 +236,13 @@ test("editor mobile preview and local website exports work", async ({
     fullPage: false,
   });
 
+  const exportRequests: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (/\/assets\/(?:export|jszip(?:\.min)?)-[^/]+\.js$/.test(path)) {
+      exportRequests.push(path);
+    }
+  });
   await page.goto(`/publish/${id}`);
   await expect(page.getByText("Ready to share")).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
@@ -249,10 +257,38 @@ test("editor mobile preview and local website exports work", async ({
   });
   await page.getByText("Advanced options", { exact: true }).click();
   await expect(page.getByText("Export your website")).toBeVisible();
+  expect(exportRequests).toEqual([]);
   const websiteDownload = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download website" }).click();
   await expect((await websiteDownload).suggestedFilename()).toMatch(/\.zip$/);
+  expect(exportRequests).toEqual(
+    expect.arrayContaining([
+      expect.stringMatching(/\/assets\/export-/),
+      expect.stringMatching(/\/assets\/jszip/),
+    ]),
+  );
+  const websitePath = testInfo.outputPath("local-website.zip");
+  await (await websiteDownload).saveAs(websitePath);
+  const website = await JSZip.loadAsync(await readFile(websitePath));
+  expect(await website.file("index.html")?.async("string")).toContain(
+    "Software engineering student",
+  );
+  expect(website.file("assets/portfolio.css")).toBeTruthy();
+  expect(website.file("portfolio.json")).toBeTruthy();
   const sourceDownload = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download editable source" }).click();
   await expect((await sourceDownload).suggestedFilename()).toMatch(/\.zip$/);
+  const sourcePath = testInfo.outputPath("local-source.zip");
+  await (await sourceDownload).saveAs(sourcePath);
+  const source = await JSZip.loadAsync(await readFile(sourcePath));
+  expect(await source.file("studio-export.json")?.async("string")).toContain(
+    "Software engineering student",
+  );
+  await expect(
+    page.getByText("Editable source export downloaded."),
+  ).toBeVisible();
+  await page.screenshot({
+    path: testInfo.outputPath("publish-export-complete.png"),
+    fullPage: true,
+  });
 });
