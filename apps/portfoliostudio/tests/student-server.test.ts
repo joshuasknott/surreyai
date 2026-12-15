@@ -169,7 +169,7 @@ describe("student profile server boundaries", () => {
     expect(generated.status).toBe(200);
     expect(generateAttempts).toBe(2);
     const generatePrompt = JSON.stringify(generateInput);
-    expect(generatePrompt).toContain("Full-document JSON contract");
+    expect(generatePrompt).toContain("Compact patch contract");
     expect(generatePrompt).toContain("Canonical student facts");
     expect(generatePrompt).not.toContain('"student":');
     const generatedBody = (await generated.json()) as {

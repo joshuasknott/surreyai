@@ -1,0 +1,53 @@
+.canvas-element-inspector {
+  border: 1px solid var(--border, #d9ddd5);
+  border-radius: 8px;
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+  margin: 0 0 18px;
+  background: var(--surface, #fafaf8);
+}
+.canvas-element-inspector legend {
+  font-weight: 650;
+  padding: 0 6px;
+}
+.canvas-element-inspector .panel-help {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.canvas-property-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.canvas-element-inspector label {
+  font-size: 13px;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.canvas-element-inspector input,
+.canvas-element-inspector select {
+  min-width: 0;
+  width: 100%;
+}
+.canvas-element-inspector .button-pair {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.canvas-text-tool {
+  font:
+    600 21px/1 Georgia,
+    serif;
+}
+@media (max-width: 760px) {
+  .canvas-dock {
+    max-width: calc(100% - 20px);
+    gap: 5px;
+  }
+  .canvas-dock button {
+    min-width: 40px;
+  }
+}

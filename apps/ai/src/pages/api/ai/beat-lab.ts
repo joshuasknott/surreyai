@@ -1,3 +1,4 @@
+import { withVisitor } from "../../../lib/server/ai/visitor";
 import type { APIRoute } from "astro";
 import {
   generateContent,
@@ -101,7 +102,7 @@ const TITLE_WORDS: Record<Mood, { first: string[]; second: string[] }> = {
   },
 };
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = withVisitor(async ({ request }) => {
   const parsed = await parseRequest(request);
   if ("response" in parsed) return parsed.response;
 
@@ -128,7 +129,7 @@ export const POST: APIRoute = async ({ request }) => {
     source: Source;
     arrangement: BeatArrangement;
   });
-};
+});
 
 async function parseRequest(
   request: Request

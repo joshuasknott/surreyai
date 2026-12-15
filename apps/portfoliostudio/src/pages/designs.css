@@ -1,0 +1,53 @@
+.design-preview-context {
+  font-size: 16px;
+  line-height: 1.6;
+  max-width: 72ch;
+  margin: 20px 0 28px;
+  color: var(--muted, #5c615b);
+}
+.design-grid.studio-design-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 44px 28px;
+}
+.studio-design-grid .design-image {
+  padding: 0;
+  border: 1px solid #d7d9d4;
+  border-radius: 4px;
+}
+.studio-design-grid .design-info h3 {
+  font-size: 27px;
+  line-height: 1.2;
+}
+.studio-design-grid .design-info p {
+  font-size: 16px;
+  line-height: 1.6;
+  display: block;
+}
+.studio-design-grid .design-discipline {
+  font-size: 14px;
+}
+.studio-design-grid .choose-design {
+  min-width: 44px;
+  min-height: 44px;
+  flex-shrink: 0;
+}
+.studio-design-grid .portfolio-thumbnail {
+  height: 360px !important;
+}
+@media (max-width: 760px) {
+  .design-grid.studio-design-grid {
+    grid-template-columns: 1fr;
+  }
+  .studio-design-grid .portfolio-thumbnail {
+    height: 330px !important;
+  }
+  .studio-design-grid .design-info p {
+    display: block !important;
+  }
+  .preview-actions {
+    flex-wrap: wrap;
+  }
+  .preview-actions > span {
+    flex-basis: 100%;
+  }
+}

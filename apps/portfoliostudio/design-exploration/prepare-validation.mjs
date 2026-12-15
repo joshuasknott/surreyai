@@ -1,0 +1,10 @@
+import {mkdir,writeFile,copyFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import {fixtures,categories,getFixture} from './fixtures.mjs';
+import {concepts} from './catalog.mjs';
+const root=new URL('./',import.meta.url);
+for(const dir of ['evidence/mockups','evidence/matrix','assets/licenses'])await mkdir(new URL(dir,root),{recursive:true});
+const profiles=Object.fromEntries(fixtures.map(f=>[f.id,{name:f.profile.name,entries:categories.flatMap(c=>f.profile[c]).map(e=>e.id),sections:categories.filter(c=>f.profile[c].length),images:f.profile.projects.filter(e=>e.image).length}]));
+await writeFile(new URL('evidence/expectations.json',root),JSON.stringify({concepts,profiles,stressName:getFixture('A',true).profile.name},null,2));
+for(const [source,name] of [['@fontsource-variable/inter','inter'],['@fontsource-variable/fraunces','fraunces'],['@fontsource-variable/space-grotesk','space-grotesk'],['@fontsource/ibm-plex-mono','ibm-plex-mono']])await copyFile(new URL(`../node_modules/${source}/LICENSE`,root),new URL(`assets/licenses/${name}.txt`,root));
+console.log('Prepared browser verification manifest and font licences.');

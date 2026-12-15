@@ -1,0 +1,340 @@
+/* Shared document/editor behaviour; each composition supplies its own hierarchy. */
+.studio-portfolio[data-custom-width] .portfolio-layout,
+.studio-portfolio[data-custom-width] .site-top {
+  max-width: var(--studio-max-width) !important;
+  margin-inline: auto !important;
+}
+.studio-portfolio[data-custom-weight] h1,
+.studio-portfolio[data-custom-weight] h2,
+.studio-portfolio[data-custom-weight] h3 {
+  font-weight: var(--studio-heading-weight) !important;
+}
+.studio-portfolio[data-custom-radius] .record,
+.studio-portfolio[data-custom-radius] .hero,
+.studio-portfolio[data-custom-radius] img {
+  border-radius: var(--studio-radius) !important;
+}
+.studio-portfolio .section.custom-layout {
+  display: block !important;
+}
+.studio-portfolio .section.custom-layout > .records {
+  margin: 0 !important;
+  grid-column: 1/-1;
+}
+.studio-portfolio .section.custom-layout .record {
+  display: block !important;
+  grid-column: auto !important;
+  grid-row: auto !important;
+  margin: 0 !important;
+  min-width: 0;
+}
+.studio-portfolio .section.custom-layout .record-copy {
+  display: block !important;
+}
+.studio-portfolio .section.custom-layout .record figure {
+  margin: 0 0 20px !important;
+}
+.studio-portfolio .section.custom-layout .record-number {
+  display: none;
+}
+.studio-portfolio .section.custom-layout .more-records {
+  grid-column: 1/-1;
+}
+.studio-portfolio
+  .section:is(.custom-layout-grid, .custom-layout-columns, .custom-layout-bento)
+  > .records {
+  display: grid !important;
+  grid-template-columns: repeat(
+    var(--studio-columns),
+    minmax(0, 1fr)
+  ) !important;
+  gap: 32px;
+}
+.studio-portfolio
+  .section:is(
+    .custom-layout-list,
+    .custom-layout-full,
+    .custom-layout-timeline,
+    .custom-layout-statement,
+    .custom-layout-centered
+  )
+  > .records {
+  display: block !important;
+}
+.studio-portfolio .section.custom-layout-centered {
+  text-align: center !important;
+}
+.studio-portfolio .section.custom-layout-centered .section-heading,
+.studio-portfolio .section.custom-layout-centered .word-list {
+  justify-content: center;
+}
+.studio-portfolio .section.custom-layout-timeline .record {
+  border-left: 2px solid var(--rule);
+  padding-left: 24px !important;
+  margin-top: 20px !important;
+}
+.studio-portfolio .hero.custom-layout {
+  position: relative !important;
+}
+.studio-portfolio
+  .hero:is(
+    .custom-layout-full,
+    .custom-layout-statement,
+    .custom-layout-centered,
+    .custom-layout-list
+  ) {
+  display: block !important;
+}
+.studio-portfolio
+  .hero:is(
+    .custom-layout-full,
+    .custom-layout-statement,
+    .custom-layout-centered,
+    .custom-layout-list
+  )
+  .hero-context {
+  margin-top: 30px;
+}
+.studio-portfolio .hero.custom-layout-centered {
+  text-align: center !important;
+}
+.studio-portfolio
+  .hero.custom-layout-centered
+  :is(h1, .headline, .hero-context) {
+  margin-inline: auto !important;
+}
+.studio-portfolio
+  .hero.custom-layout-centered
+  :is(.contact-links, .section-nav) {
+  justify-content: center;
+}
+.studio-portfolio
+  .hero:is(
+    .custom-layout-split,
+    .custom-layout-columns,
+    .custom-layout-grid,
+    .custom-layout-bento
+  ) {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  gap: 32px;
+}
+.studio-portfolio
+  .hero:is(
+    .custom-layout-split,
+    .custom-layout-columns,
+    .custom-layout-grid,
+    .custom-layout-bento
+  )
+  .hero-identity {
+  grid-column: 1 !important;
+}
+.studio-portfolio
+  .hero:is(
+    .custom-layout-split,
+    .custom-layout-columns,
+    .custom-layout-grid,
+    .custom-layout-bento
+  )
+  .hero-context {
+  grid-column: 2 !important;
+  margin: 0;
+}
+.studio-portfolio .hero.custom-layout .section-nav {
+  grid-column: 1/-1;
+}
+@media (max-width: 760px) {
+  .studio-portfolio .section.custom-layout > .records {
+    display: block !important;
+  }
+  .studio-portfolio .hero.custom-layout {
+    display: block !important;
+  }
+  .studio-portfolio .hero.custom-layout .hero-context {
+    margin-top: 28px !important;
+  }
+}
+.studio-portfolio .section.is-free-element {
+  display: block !important;
+  border: 0;
+}
+.studio-portfolio .section.is-free-element > .records {
+  display: block !important;
+  margin: 0 !important;
+}
+.studio-portfolio .section.is-free-element .description {
+  max-width: none;
+}
+.studio-portfolio .section.is-free-element figure img {
+  max-width: 100%;
+  max-height: 700px;
+  object-fit: contain;
+}
+.studio-portfolio .section-heading:empty,
+.studio-portfolio .hero-context:empty,
+.studio-portfolio .hero-identity:empty {
+  display: none;
+}
+.studio-portfolio .section:not(:has(> .section-heading)) {
+  display: block !important;
+}
+.studio-portfolio .section:not(:has(> .section-heading)) > .records {
+  margin: 0 !important;
+  grid-column: 1/-1;
+}
+.studio-portfolio {
+  min-height: 100vh;
+  isolation: isolate;
+}
+.studio-portfolio,
+.studio-portfolio * {
+  box-sizing: border-box;
+}
+.studio-portfolio h1,
+.studio-portfolio h2,
+.studio-portfolio h3,
+.studio-portfolio p,
+.studio-portfolio figure {
+  margin: 0;
+}
+.studio-portfolio h1,
+.studio-portfolio h2,
+.studio-portfolio h3 {
+  text-wrap: balance;
+}
+.studio-portfolio h1,
+.studio-portfolio h2,
+.studio-portfolio h3,
+.studio-portfolio p,
+.studio-portfolio a,
+.studio-portfolio li,
+.studio-portfolio span {
+  overflow-wrap: anywhere;
+}
+.studio-portfolio a {
+  color: inherit;
+  text-underline-offset: 0.22em;
+}
+.studio-portfolio .section-nav a > span {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.studio-portfolio .record h3 a .pf-editable {
+  font: inherit;
+  letter-spacing: inherit;
+}
+.studio-portfolio img {
+  display: block;
+  max-width: 100%;
+}
+.studio-portfolio summary {
+  cursor: pointer;
+  min-height: 44px;
+}
+.studio-portfolio summary:hover {
+  text-decoration: underline;
+}
+.studio-portfolio .description {
+  white-space: pre-wrap;
+}
+.studio-portfolio :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+.studio-portfolio .studio-skip {
+  position: fixed;
+  left: 16px;
+  top: -100px;
+  background: white;
+  color: #151515;
+  padding: 12px;
+  z-index: 100;
+}
+.studio-portfolio .studio-skip:focus {
+  top: 10px;
+}
+.studio-portfolio .studio-portrait:empty {
+  display: none;
+}
+.studio-portfolio .studio-portrait {
+  margin-top: 24px;
+}
+.studio-portfolio .studio-portrait img {
+  max-height: 380px;
+  object-fit: contain;
+}
+.studio-portfolio .studio-footer-title {
+  font: 500 56px/1.1 var(--display);
+}
+.studio-portfolio .studio-action {
+  display: inline-block;
+  margin-block: 20px;
+  min-height: 44px;
+  text-decoration: underline;
+  font-size: 18px;
+}
+.studio-portfolio .studio-selected-section,
+.studio-portfolio figure.is-selected {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+.studio-portfolio.pf-editing .pf-editable {
+  cursor: text;
+  min-width: 1ch;
+}
+.studio-portfolio.pf-editing .pf-editable:hover {
+  outline: 1px dashed var(--accent);
+  outline-offset: 3px;
+}
+.studio-portfolio.pf-editing .pf-editable:focus,
+.studio-portfolio.pf-editing .pf-editable.is-selected {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.studio-portfolio.pf-editing [data-field="image"],
+.studio-portfolio.pf-editing img[data-item-field="image"] {
+  cursor: pointer;
+}
+.studio-portfolio.custom-heading-font .hero h1,
+.studio-portfolio.custom-heading-font .section-heading h2,
+.studio-portfolio.custom-heading-font .record h3 {
+  font-family: var(--studio-heading-font) !important;
+}
+.studio-portfolio.custom-body-font .description,
+.studio-portfolio.custom-body-font .headline,
+.studio-portfolio.custom-body-font .word-list {
+  font-family: var(--studio-body-font) !important;
+}
+.studio-portfolio.custom-body-size .description {
+  font-size: var(--studio-body-size) !important;
+}
+.studio-portfolio .custom-section-heading.hero h1,
+.studio-portfolio .custom-section-heading > .section-heading h2 {
+  font-size: clamp(28px, 8vw, var(--studio-heading-size)) !important;
+}
+@media (max-width: 760px) {
+  .studio-portfolio .studio-footer-title {
+    font-size: 36px;
+  }
+  .studio-portfolio .studio-portrait {
+    max-width: 80% !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-portfolio * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media print {
+  .studio-portfolio .hero {
+    position: static;
+  }
+  .studio-portfolio .portfolio-layout {
+    display: block !important;
+  }
+  .studio-portfolio .record {
+    break-inside: avoid;
+  }
+}

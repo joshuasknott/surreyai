@@ -4,6 +4,9 @@
   "pages_build_output_dir": "./dist",
   "compatibility_date": "2026-10-22",
   "compatibility_flags": ["nodejs_compat"],
+  // The workshop uses Workers Paid. Keep an explicit CPU allowance so existing
+  // Pages deployments do not retain a legacy 50 ms limit after an account upgrade.
+  "limits": { "cpu_ms": 30000 },
   "d1_databases": [
     {
       "binding": "DB",

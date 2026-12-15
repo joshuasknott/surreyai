@@ -1,0 +1,128 @@
+.canvas-selection-ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10000;
+  font:
+    13px/1.3 Inter,
+    Arial,
+    sans-serif;
+  color: #202220;
+}
+.canvas-element-outline {
+  position: absolute;
+  outline: 2px solid #e4440a;
+  outline-offset: 3px;
+  pointer-events: none;
+}
+.canvas-element-outline.is-moving {
+  outline-style: dashed;
+}
+.canvas-element-tools {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  background: #202220;
+  color: #fff;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px #0003;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.canvas-element-tools button {
+  font:
+    24px/1 Arial,
+    sans-serif;
+  color: #fff;
+  background: none;
+  border: 0;
+  min-width: 40px;
+  min-height: 40px;
+  cursor: pointer;
+  touch-action: none;
+}
+.canvas-element-tools button:hover {
+  background: #ffffff25;
+}
+.canvas-element-tools button:focus-visible,
+.canvas-resize-handle:focus-visible {
+  outline: 3px solid #2058df;
+  outline-offset: 3px;
+}
+.canvas-element-tools span {
+  font:
+    11px/1.3 Inter,
+    Arial,
+    sans-serif;
+  padding: 0 10px;
+  color: #dce1e5;
+}
+.canvas-element-tools .canvas-move-handle {
+  cursor: grab;
+}
+.canvas-element-tools .canvas-move-handle:active {
+  cursor: grabbing;
+}
+.canvas-resize-handle {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+  touch-action: none;
+  padding: 0;
+}
+.canvas-resize-handle:after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  background: #fff;
+  border: 2px solid #e4440a;
+  border-radius: 2px;
+}
+.canvas-resize-handle.east {
+  right: -16px;
+  top: calc(50% - 14px);
+  cursor: ew-resize;
+}
+.canvas-resize-handle.south {
+  bottom: -16px;
+  left: calc(50% - 14px);
+  cursor: ns-resize;
+}
+.canvas-resize-handle.southeast {
+  right: -16px;
+  bottom: -16px;
+  cursor: nwse-resize;
+}
+.canvas-align-guide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed #2058df;
+}
+.canvas-gesture-help {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  translate: -50% 0;
+  background: #202220;
+  color: #fff;
+  border-radius: 5px;
+  padding: 8px 12px;
+  text-align: center;
+  max-width: calc(100% - 24px);
+  width: max-content;
+  font-size: 12px;
+}
+@media (max-width: 600px) {
+  .canvas-element-tools span {
+    display: none;
+  }
+  .canvas-gesture-help {
+    font-size: 11px;
+    max-width: 92%;
+  }
+}

@@ -26,58 +26,9 @@ import type {
 } from "../../shared/portfolio";
 import "./settings.css";
 
-type AiSettings = {
-  mode: AiMode;
-  provider: string | null;
-  hasApiKey: boolean;
-  updatedAt: string | null;
-};
-type AiProvider = {
-  id: string;
-  name: string;
-  enabled: boolean;
-  models: string[];
-  hasApiKey: boolean;
-};
+import { personalProviders, type AiSettings, type AiProvider } from "../lib/ai-choice";
 type LinkValue = { id: string; label: string; url: string };
 
-const personalProviders: AiProvider[] = [
-  {
-    id: "openai",
-    name: "OpenAI",
-    enabled: true,
-    models: ["gpt-5-mini", "gpt-4.1-mini"],
-    hasApiKey: false,
-  },
-  {
-    id: "anthropic",
-    name: "Anthropic",
-    enabled: true,
-    models: ["claude-sonnet-4-5-20250929", "claude-haiku-4-5-20251001"],
-    hasApiKey: false,
-  },
-  {
-    id: "gemini",
-    name: "Google Gemini",
-    enabled: true,
-    models: ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.5-pro"],
-    hasApiKey: false,
-  },
-  {
-    id: "openrouter",
-    name: "OpenRouter",
-    enabled: true,
-    models: ["openai/gpt-5-mini"],
-    hasApiKey: false,
-  },
-  {
-    id: "deepseek",
-    name: "DeepSeek",
-    enabled: true,
-    models: ["deepseek-v4-flash"],
-    hasApiKey: false,
-  },
-];
 
 function readModel(id: string) {
   try {
@@ -163,7 +114,7 @@ export function Settings() {
       api<{ providers: AiProvider[] }>("/ai/providers"),
     ])
       .then(([settings, providerResult]) => {
-        setAiSettings(settings.settings);
+        setAiSettings({ ...settings.settings, mode: settings.settings.mode === "key" ? "key" : "society" });
         setProviders(providerResult.providers);
         if (settings.settings.provider) {
           const provider = providerResult.providers.find(
@@ -278,7 +229,7 @@ export function Settings() {
         method: "PATCH",
         body: JSON.stringify({
           mode: aiSettings.mode,
-          provider: aiSettings.provider,
+          provider: aiSettings.mode === "society" ? null : aiSettings.provider,
           ...(aiKeyVisible && apiKey.trim() ? { apiKey: apiKey.trim() } : {}),
           ...(aiKeyVisible && keyNeedsReplacement && !apiKey.trim()
             ? { clearApiKey: true }
@@ -638,25 +589,13 @@ export function Settings() {
                         <Sparkle />
                         <span>
                           <strong>Use Surrey AI Society AI</strong>
-                          <small>Shared, configured models for students.</small>
-                        </span>
-                        <span className="radio-dot">
-                          {aiSettings.mode === "society" && <Check size={12} />}
-                        </span>
-                      </button>
-                      <button
-                        className={`ai-setting-row ${aiSettings.mode === "account" ? "selected" : ""}`}
-                        onClick={() => changeAiMode("account")}
-                      >
-                        <UserCircle />
-                        <span>
-                          <strong>Sign in with an AI provider</strong>
                           <small>
-                            Account connections are not enabled yet.
+                            Automatic switching between available society
+                            models.
                           </small>
                         </span>
                         <span className="radio-dot">
-                          {aiSettings.mode === "account" && <Check size={12} />}
+                          {aiSettings.mode === "society" && <Check size={12} />}
                         </span>
                       </button>
                       <button
@@ -677,47 +616,30 @@ export function Settings() {
                         </span>
                       </button>
                     </div>
-                    <div className="form-grid">
-                      <label className="field-label">
-                        Provider
-                        <select
-                          value={aiSettings.provider || ""}
-                          onChange={(e) =>
-                            changeAiProvider(e.target.value || "")
-                          }
-                        >
-                          <option value="">Choose a provider</option>
-                          {providerOptions.map((provider) => (
-                            <option key={provider.id} value={provider.id}>
-                              {provider.name}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      {aiSettings.mode === "society" ? (
+                    {aiSettings.mode === "society" ? (
+                      <p className="field-help">
+                        Society AI chooses an available model automatically.
+                        Your edit may wait briefly while another request
+                        finishes.
+                      </p>
+                    ) : (
+                      <div className="form-grid">
                         <label className="field-label">
-                          Model{" "}
-                          <span className="optional">
-                            enabled by the society
-                          </span>
+                          Provider
                           <select
-                            value={selectedModel}
-                            onChange={(e) => setSelectedModel(e.target.value)}
-                            disabled={!activeProvider?.models.length}
+                            value={aiSettings.provider || ""}
+                            onChange={(e) =>
+                              changeAiProvider(e.target.value || "")
+                            }
                           >
-                            <option value="">
-                              {activeProvider?.models.length
-                                ? "Choose a model"
-                                : "No enabled models"}
-                            </option>
-                            {activeProvider?.models.map((model) => (
-                              <option key={model} value={model}>
-                                {model}
+                            <option value="">Choose a provider</option>
+                            {providerOptions.map((provider) => (
+                              <option key={provider.id} value={provider.id}>
+                                {provider.name}
                               </option>
                             ))}
                           </select>
                         </label>
-                      ) : (
                         <label className="field-label">
                           Model{" "}
                           <span className="optional">saved on this device</span>
@@ -735,8 +657,8 @@ export function Settings() {
                             ))}
                           </datalist>
                         </label>
-                      )}
-                    </div>
+                      </div>
+                    )}
                     {aiKeyVisible && (
                       <label className="field-label">
                         API key{" "}
@@ -768,18 +690,12 @@ export function Settings() {
                       <ShieldCheck />{" "}
                       {aiKeyVisible
                         ? "Keys are encrypted on the server and never included in exports."
-                        : aiSettings.mode === "society"
-                          ? "Society models are limited to the enabled list above."
-                          : "Model preferences stay on this device; enter any model supported by your provider."}
+                        : "The society manages model availability and the shared allowance."}
                     </p>
                     <div className="card-actions">
                       <button
                         className="button primary"
-                        disabled={
-                          busy ||
-                          (aiSettings.mode === "society" &&
-                            !activeProvider?.models.length)
-                        }
+                        disabled={busy}
                         onClick={() => void saveAi()}
                       >
                         {busy ? "Saving…" : "Save AI settings"} <Check />

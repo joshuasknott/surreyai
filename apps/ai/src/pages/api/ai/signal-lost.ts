@@ -1,3 +1,4 @@
+import { withVisitor } from "../../../lib/server/ai/visitor";
 import type { APIRoute } from "astro";
 import {
   generateContent,
@@ -96,7 +97,7 @@ const AURA_SCHEMA: GeminiResponseSchema = {
   required: ["message"],
 };
 
-export const POST: APIRoute = async ({ request, clientAddress }) => {
+export const POST: APIRoute = withVisitor(async ({ request, clientAddress }) => {
   const contentLength = Number.parseInt(request.headers.get("content-length") || "0", 10);
   if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
     return jsonResponse({ error: "That AURA request is too large." }, 413);
@@ -137,7 +138,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       : "Live AURA is offline, so this came from the case's built-in notes.",
     caseId,
   });
-};
+});
 
 async function parseRequest(
   request: Request

@@ -1,16 +1,18 @@
 import { test, expect } from "@playwright/test";
 
 const names = [
-  "Signal",
-  "Field Notes",
-  "Cobalt",
-  "Portrait",
-  "Offset",
+  "Margin",
+  "Broadsheet",
+  "Meridian",
   "Ledger",
-  "Nightfall",
-  "Open Studio",
-  "First Light",
-  "Colourblock",
+  "Tessera",
+  "Signal",
+  "Gallery",
+  "Commonplace",
+  "Folio",
+  "Monograph",
+  "Outline",
+  "Atelier",
 ];
 
 for (const name of names) {
@@ -22,7 +24,7 @@ for (const name of names) {
       .getByRole("button", { name: `Preview ${name}`, exact: true })
       .click();
     const preview = page.frameLocator('iframe[title="Portfolio preview"]');
-    await expect(preview.locator(".pf-site-footer")).toBeAttached();
+    await expect(preview.locator(".studio-portfolio")).toBeAttached();
     await expect(preview.locator("h1")).toBeVisible();
     await expect
       .poll(() =>
@@ -43,7 +45,7 @@ for (const name of names) {
     await page
       .getByRole("button", { name: "Mobile preview", exact: true })
       .click();
-    await expect(preview.locator(".pf-site")).toBeVisible();
+    await expect(preview.locator(".studio-portfolio")).toBeVisible();
     await expect
       .poll(() =>
         preview
@@ -89,6 +91,11 @@ for (const name of names) {
             .map((heading) => heading.textContent),
         );
       expect(overflowingHeadings).toEqual([]);
+      const linkedTitles = await render.locator(".record h3 .pf-editable").evaluateAll(titles => titles.map(title => ({
+        title: getComputedStyle(title).fontSize,
+        heading: getComputedStyle(title.closest("h3")!).fontSize,
+      })));
+      for (const sizes of linkedTitles) expect(sizes.title).toBe(sizes.heading);
       await render.screenshot({
         path: testInfo.outputPath(
           `${name.toLowerCase().replaceAll(" ", "-")}-full-${width}.png`,

@@ -176,7 +176,14 @@ describe("Portfolio Studio API", () => {
       },
       body: JSON.stringify({ expectedRevision: 1, document }),
     });
-    expect(stale.status).toBe(409);
+    // Replaying an identical committed save is safe after a lost response.
+    expect(stale.status).toBe(200);
+    const differentStale = await app.request("/api/projects/" + project.id, {
+      method: "PATCH",
+      headers: { Cookie: first.cookie, Origin: "http://localhost", "X-Portfolio-CSRF": first.csrf, "Content-Type": "application/json" },
+      body: JSON.stringify({ expectedRevision: 1, name: "Different stale edit", document }),
+    });
+    expect(differentStale.status).toBe(409);
   });
   it("claims slugs atomically and publishes an immutable snapshot", async () => {
     const first = await signup(app, "one@example.com");
@@ -754,7 +761,7 @@ describe("Portfolio Studio API", () => {
       globalThis.fetch = originalFetch;
     }
   });
-  it("supports a one-time recovery code without email delivery", async () => {
+  it("supports eight-character passwords and a one-time recovery code without email delivery", async () => {
     const created = await app.request("/api/auth/signup", {
       method: "POST",
       headers: {
@@ -764,7 +771,7 @@ describe("Portfolio Studio API", () => {
       body: JSON.stringify({
         email: "recover@example.com",
         name: "Recovery User",
-        password: "correct horse 123",
+        password: "testpass",
       }),
     });
     const createdBody = await created.json();
@@ -779,7 +786,7 @@ describe("Portfolio Studio API", () => {
       body: JSON.stringify({
         email: "recover@example.com",
         code: createdBody.recoveryCode,
-        password: "new secure 456",
+        password: "new pass",
       }),
     });
     expect(reset.status).toBe(200);
@@ -791,7 +798,7 @@ describe("Portfolio Studio API", () => {
       },
       body: JSON.stringify({
         email: "recover@example.com",
-        password: "new secure 456",
+        password: "new pass",
       }),
     });
     expect(login.status).toBe(200);
@@ -1072,6 +1079,12 @@ describe("Portfolio Studio API", () => {
     );
   });
   it("rejects disabled models and enforces the per-user society allowance", async () => {
+    const store = new MemoryStore();
+    app = createApp(store);
+    await store.put("admin:ai:config", {
+      providers: [{ id: "workers-ai", name: "Society", enabled: true, models: ["model"] }],
+      pool: { userDailyRequests: 1 },
+    });
     const auth = await signup(app, "quota@example.com");
     const ai = {
       run: async () => ({
@@ -1097,7 +1110,6 @@ describe("Portfolio Studio API", () => {
         },
         {
           AI: ai,
-          SOCIETY_AI_USER_DAILY_LIMIT: "300",
           SOCIETY_AI_DAILY_LIMIT: "10000",
         },
       );

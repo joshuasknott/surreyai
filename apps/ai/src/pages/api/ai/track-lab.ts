@@ -1,3 +1,4 @@
+import { withVisitor } from "../../../lib/server/ai/visitor";
 import type { APIRoute } from "astro";
 import {
   isAIEnabled,
@@ -186,11 +187,16 @@ const ETHICS_ASSESS_SCHEMA: GeminiResponseSchema = {
   required: ["scenario", "summary", "scores", "tradeoffs", "safeguards", "discussionQuestion"],
 };
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = withVisitor(async ({ request }) => {
   let body: JsonObject;
 
   try {
-    const parsed = await request.json();
+    if (Number(request.headers.get("content-length")) > 32_768) {
+      return jsonResponse({ error: "Request is too large." }, 413);
+    }
+    const raw = await request.text();
+    if (raw.length > 32_768) return jsonResponse({ error: "Request is too large." }, 413);
+    const parsed = JSON.parse(raw);
     if (!isRecord(parsed)) {
       return jsonResponse({ error: "JSON body must be an object" }, 400);
     }
@@ -224,7 +230,7 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   return jsonResponse(buildResponse("fallback", buildFallback(feature, body)));
-};
+});
 
 function jsonResponse(data: JsonObject, status = 200): Response {
   return new Response(JSON.stringify(data), {

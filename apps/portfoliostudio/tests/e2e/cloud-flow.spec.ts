@@ -57,7 +57,7 @@ async function serveArchive(buffer: Buffer) {
   };
 }
 
-async function createLocalDraft(
+async function createAccountPortfolio(
   page: Page,
   name = "Cloud QA",
   workedOn = "Surrey open source map",
@@ -68,33 +68,42 @@ async function createLocalDraft(
     .click();
   await page.locator('input[placeholder*="Amina Patel"]').fill(name);
   await page
-    .locator('input[placeholder*="Computer science"]')
+    .getByRole("textbox", { name: "Headline", exact: true })
     .fill("Software engineering student");
   await page
     .getByLabel("About you optional")
     .fill("Testing the saved portfolio flow.");
-  const projects = page
-    .locator("details.student-category")
-    .filter({ hasText: "Projects" })
-    .first();
-  await projects.locator(":scope > summary").click();
-  await projects.getByRole("button", { name: /Add project/i }).click();
+  await page.getByText("Add a section", { exact: true }).click();
+  await page
+    .locator(".review-add-options")
+    .getByRole("button", { name: "Projects", exact: true })
+    .click();
+  const projects = page.locator("details.student-category");
   await projects
     .locator("fieldset")
     .last()
     .locator("input")
     .first()
     .fill(workedOn);
-  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await page.getByRole("button", { name: "Choose a design" }).click();
   await expect(page.getByText("Choose a starting point.")).toBeVisible();
   await expect(page.getByText("Choose your AI.")).toHaveCount(0);
-  await page.getByRole("button", { name: "Choose Cobalt" }).click();
+  await page
+    .getByRole("button", { name: "Choose Broadsheet", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Choose AI provider", exact: true })
+    .click();
+  const societyChoice = page.getByRole("radio", { name: /^Use Surrey AI/ });
+  await expect(societyChoice).toBeEnabled();
+  await societyChoice.check();
   await page.getByRole("button", { name: "Open my editor" }).click();
   await expect(page.locator(".workshop-steps")).toContainText("Personalise");
   await expect(
     page
       .frameLocator('iframe[title="Editable portfolio canvas"]')
-      .getByRole("heading", { name: "Software engineering student" }),
+      .getByRole("heading", { name, exact: true }),
   ).toBeVisible();
   return page.url().split("/").pop()!;
 }
@@ -104,20 +113,16 @@ test("signup, cloud persistence, publishing, recovery and ownership flow", async
   page,
 }, testInfo: TestInfo) => {
   test.setTimeout(90_000);
-  const draftId = await createLocalDraft(page);
+  page.setDefaultTimeout(10_000);
   const email = `cloud-qa-${Date.now()}@example.com`;
   const password = "Cloud QA password 2026!";
   const newPassword = "Cloud QA recovery 2026!";
 
-  await page.goto(`/publish/${draftId}`);
-  await expect(page.getByText("Ready to share")).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: /Save & publish/ }),
-  ).toHaveAttribute("href", new RegExp(`draft=${draftId}.*intent=publish`));
-  await page.getByRole("link", { name: /Save & publish/ }).click();
-  await expect(page).toHaveURL(
-    new RegExp(`/auth\\?mode=signup&draft=${draftId}.*intent=publish`),
-  );
+  await page.goto("/new");
+  await expect(page).toHaveURL(/\/auth\?next=/);
+  await page
+    .getByRole("button", { name: "New here? Create an account" })
+    .click();
   await page.locator('input[autocomplete="name"]').fill("Cloud QA");
   await page.locator('input[type="email"]').fill(email);
   await page.locator('input[type="password"]').fill(password);
@@ -134,8 +139,9 @@ test("signup, cloud persistence, publishing, recovery and ownership flow", async
   expect(await readFile(recoveryPath, "utf8")).toContain(recoveryCode);
 
   await page.getByRole("button", { name: "I’ve saved it. Continue" }).click();
-  await expect(page).toHaveURL(/\/publish\/(?!local_)/);
-  const projectId = page.url().split("/").pop()!;
+  await expect(page).toHaveURL(/\/new$/);
+  const projectId = await createAccountPortfolio(page);
+  expect(projectId).toMatch(/^project_/);
   const projectList = await page.request.get("/api/projects");
   expect(projectList.ok()).toBeTruthy();
   const projectRecord = (await projectList.json()).projects.find(
@@ -150,23 +156,20 @@ test("signup, cloud persistence, publishing, recovery and ownership flow", async
 
   await page.goto(`/editor/${projectId}`);
   const canvas = page.frameLocator('iframe[title="Editable portfolio canvas"]');
-  const hero = canvas.getByRole("heading", {
-    name: "Software engineering student",
-  });
+  const hero = canvas.locator('.hero [data-field="subtitle"]');
   await hero.click();
   await hero.fill("Cloud product engineer");
-  await canvas.locator('h1[contenteditable="true"]').blur();
+  await hero.blur();
   await expect(
-    canvas.getByRole("heading", { name: "Cloud product engineer" }),
+    canvas.getByText("Cloud product engineer", { exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Edit style", exact: true }).click();
+  const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Add image", exact: true }).click();
-  await page
-    .locator(
-      'input[type="file"][accept="image/jpeg,image/png,image/webp,image/gif"]',
-    )
-    .setInputFiles("public/images/template-cobalt-sculpture.webp");
-  const uploadedImage = canvas.locator(".pf-section-image img").first();
+  await (
+    await chooser
+  ).setFiles("public/images/template-cobalt-sculpture.webp");
+  const uploadedImage = canvas.locator('img[data-field="image"]').first();
   await expect(uploadedImage).toHaveAttribute("src", /\/api\/assets\/asset_/);
   const uploadedImageUrl = await uploadedImage.getAttribute("src");
   const ownerImageResponse = await page.request.get(
@@ -269,7 +272,7 @@ test("signup, cloud persistence, publishing, recovery and ownership flow", async
   });
   await offlinePage.goto(offlineServer.url);
   await expect(
-    offlinePage.getByRole("heading", { name: "Cloud product engineer" }),
+    offlinePage.getByText("Cloud product engineer", { exact: true }),
   ).toBeVisible();
   const offlineImages = offlinePage.locator("img");
   await expect(offlineImages).not.toHaveCount(0);
@@ -296,7 +299,7 @@ test("signup, cloud persistence, publishing, recovery and ownership flow", async
   const publicPage = await page.context().newPage();
   await publicPage.goto(publicUrl);
   await expect(
-    publicPage.getByRole("heading", { name: "Cloud product engineer" }),
+    publicPage.getByText("Cloud product engineer", { exact: true }),
   ).toBeVisible();
   await expect(publicPage.getByText("Surrey open source map")).toBeVisible();
   await expect(
@@ -324,20 +327,18 @@ test("signup, cloud persistence, publishing, recovery and ownership flow", async
   const editedCanvas = page.frameLocator(
     'iframe[title="Editable portfolio canvas"]',
   );
-  const currentHero = editedCanvas.getByRole("heading", {
-    name: "Cloud product engineer",
-  });
+  const currentHero = editedCanvas.locator('.hero [data-field="subtitle"]');
   await currentHero.click();
   await currentHero.fill("A new cloud portfolio chapter");
-  await editedCanvas.locator('h1[contenteditable="true"]').blur();
+  await currentHero.blur();
   await page.getByTitle("Save now").click();
   await expect(page.locator(".save-status")).toContainText(/saved/i);
   await publicPage.reload();
   await expect(
-    publicPage.getByRole("heading", { name: "Cloud product engineer" }),
+    publicPage.getByText("Cloud product engineer", { exact: true }),
   ).toBeVisible();
   await expect(
-    publicPage.getByRole("heading", { name: "A new cloud portfolio chapter" }),
+    publicPage.getByText("A new cloud portfolio chapter", { exact: true }),
   ).toHaveCount(0);
 
   await page.goto(`/publish/${projectId}`);
@@ -348,12 +349,12 @@ test("signup, cloud persistence, publishing, recovery and ownership flow", async
   );
   await publicPage.reload();
   await expect(
-    publicPage.getByRole("heading", { name: "A new cloud portfolio chapter" }),
+    publicPage.getByText("A new cloud portfolio chapter", { exact: true }),
   ).toBeVisible();
 
   await page.goto("/dashboard");
   await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/auth\?next=/);
   await page.goto("/auth");
   await page.getByRole("button", { name: "Forgot your password?" }).click();
   await page.getByLabel("Email").fill(email);
@@ -370,7 +371,7 @@ test("signup, cloud persistence, publishing, recovery and ownership flow", async
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
 
-  const signedInDraftId = await createLocalDraft(
+  const signedInDraftId = await createAccountPortfolio(
     page,
     "Signed-in local QA",
     "A second local project",

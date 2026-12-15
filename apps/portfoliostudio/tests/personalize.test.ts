@@ -145,10 +145,8 @@ describe("final ten personalized designs", () => {
     "first-light",
     "colourblock",
   ];
-  it("exposes all ten concepts while retaining legacy templates", () => {
-    expect(
-      ids.every((id) => templates.some((template) => template.id === id)),
-    ).toBe(true);
+  it("retains the previous ten templates for existing saved portfolios", () => {
+    expect(ids.every((id) => getTemplate(id).id === id)).toBe(true);
     expect(getTemplate("cobalt").id).toBe("cobalt");
     expect(getTemplate("signal").id).toBe("signal");
   });
@@ -265,12 +263,13 @@ describe("final ten personalized designs", () => {
       description: "Edited by Sam.",
     });
   });
-  it("recommends by content shape and returns three stable options", () => {
+  it("recommends by content shape without filling slots with unsupported matches", () => {
     const recommendations = recommendDesigns(student());
-    expect(recommendations).toHaveLength(3);
+    expect(recommendations.length).toBeGreaterThan(0);
+    expect(recommendations.length).toBeLessThanOrEqual(3);
     expect(
       new Set(recommendations.map((recommendation) => recommendation.id)).size,
-    ).toBe(3);
+    ).toBe(recommendations.length);
     expect(
       recommendations.every(
         (recommendation) => recommendation.reason.length > 20,
@@ -288,7 +287,7 @@ describe("final ten personalized designs", () => {
           achievements: [],
         }),
       )[0].id,
-    ).toBe("first-light");
+    ).toBe("studio-margin-v1");
   });
   it("merges unchanged imported values but reports and preserves handcrafted edits", () => {
     const original = createPersonalizedPortfolio(

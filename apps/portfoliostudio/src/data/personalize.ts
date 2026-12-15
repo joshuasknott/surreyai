@@ -3,8 +3,14 @@ import type {
   PortfolioItem,
   PortfolioSection,
 } from "../../shared/portfolio";
-import { studentCategories, type StudentProfile } from "../../shared/student";
+import {
+  sanitizeImportedStudentProfile,
+  studentCategories,
+  type StudentProfile,
+} from "../../shared/student";
 import { getTemplate } from "./templates";
+import { getStudioDesign, recommendStudioDesigns } from "./studio-designs";
+import { createStudioPortfolio, studioSectionStyle } from "./studio-templates";
 export type { StudentProfile } from "../../shared/student";
 export type StudentCategory = (typeof studentCategories)[number];
 type StudentCategories = Record<StudentCategory, PortfolioItem[]>;
@@ -57,7 +63,7 @@ const factTypes: Partial<Record<StudentCategory, PortfolioSection["type"]>> = {
 const factTitles: Record<StudentCategory, string> = {
   education: "Education",
   experience: "Experience",
-  projects: "Selected work",
+  projects: "Projects",
   volunteering: "Volunteering",
   skills: "Skills",
   interests: "Interests",
@@ -89,11 +95,20 @@ function factSection(
     image: "",
     imageAlt: "",
     items,
+    initialItemCount:
+      (category === "experience" || category === "volunteering") &&
+      items.length > 8
+        ? 6
+        : undefined,
     visible: true,
     buttonLabel: "",
     buttonUrl: "",
     layout: donor.layout,
-    style: clone(donor.style),
+    style: {
+      ...clone(donor.style),
+      paddingTop: Math.min(64, donor.style.paddingTop),
+      paddingBottom: Math.min(64, donor.style.paddingBottom),
+    },
   };
 }
 function personalSections(
@@ -134,7 +149,7 @@ function personalSections(
         items: [],
         buttonLabel: "",
         buttonUrl: "",
-        visible: Boolean(text(student.bio)),
+        visible: false,
       };
     if (section.type === "contact") {
       const contact = [
@@ -154,7 +169,9 @@ function personalSections(
         items: [],
         buttonLabel: "",
         buttonUrl: "",
-        visible: true,
+        visible: Boolean(
+          text(student.email) || student.links.some((link) => text(link.url)),
+        ),
       };
     }
     let category: StudentCategory | undefined;
@@ -187,7 +204,13 @@ function personalSections(
       return {
         ...section,
         sourceCategory: category,
+        title: factTitles[category],
         items,
+        initialItemCount:
+          (category === "experience" || category === "volunteering") &&
+          items.length > 8
+            ? 6
+            : undefined,
         image: "",
         imageAlt: "",
         body: "",
@@ -246,6 +269,9 @@ export function createPersonalizedPortfolio(
   templateId: string,
   student: StudentProfile,
 ): PortfolioDocument {
+  student = sanitizeImportedStudentProfile(student);
+  const studioDesign = getStudioDesign(templateId);
+  if (studioDesign) return createStudioPortfolio(studioDesign, student);
   const template = getTemplate(templateId);
   const document = clone(template.document) as PersonalisedDocument;
   const profile = profileFor(student);
@@ -353,90 +379,38 @@ export function switchPortfolioDesign(
     if (!donorByType.has(section.type)) donorByType.set(section.type, section);
   });
   source.templateId = getTemplate(id).id;
-  source.theme = clone(target.theme);
+  source.theme = {
+    ...clone(target.theme),
+    ...(source.theme.showHeader !== undefined
+      ? { showHeader: source.theme.showHeader }
+      : {}),
+    ...(source.theme.showSectionLinks !== undefined
+      ? { showSectionLinks: source.theme.showSectionLinks }
+      : {}),
+  };
   source.sections = source.sections.map((section, index) => {
     const donor =
       donorByType.get(section.type) ||
       target.sections[index % target.sections.length];
     return {
       ...section,
-      layout: donor.layout,
-      style: clone(donor.style),
+      layout: section.id.startsWith("element_") ? section.layout : donor.layout,
+      style: section.id.startsWith("element_")
+        ? section.style
+        : getStudioDesign(id)
+          ? { ...studioSectionStyle }
+          : clone(donor.style),
       visible: section.visible,
     };
   });
   return source;
 }
 
-const designReasons: Record<string, string> = {
-  "signal-v2":
-    "An experience-led layout for a profile with several roles or placements.",
-  "field-notes":
-    "An editorial rhythm for a profile with reflective writing and varied entries.",
-  "cobalt-v2":
-    "A disciplined project index for a profile with two or more projects.",
-  portrait:
-    "A warm chronological layout that can give a supplied portrait room to breathe.",
-  offset:
-    "A confident typographic grid for a profile mixing projects and practical experience.",
-  ledger: "A rigorous reading-room structure for a detailed, text-led profile.",
-  nightfall:
-    "A focused dark presentation for profiles with substantial project descriptions.",
-  "open-studio":
-    "An image-friendly gallery rhythm when several supplied media files are available.",
-  "first-light":
-    "A welcoming compact starting point when only a few facts are available.",
-  colourblock:
-    "A modular grid for a profile spanning several different categories.",
-};
 export function recommendDesigns(
   student: StudentProfile,
+  options: { needsReview?: boolean } = {},
 ): { id: string; reason: string }[] {
-  const entries = studentCategories.flatMap((category) =>
-    categoryItems(student, category),
-  );
-  const projects = categoryItems(student, "projects");
-  const experience = [
-    ...categoryItems(student, "experience"),
-    ...categoryItems(student, "volunteering"),
-  ];
-  const categoriesPresent = studentCategories.filter(
-    (category) => categoryItems(student, category).length,
-  ).length;
-  const imageCount = entries.filter((entry) => Boolean(entry.image)).length;
-  const scores = Object.keys(designReasons).map((id) => ({ id, score: 0 }));
-  const add = (id: string, value: number) => {
-    scores.find((entry) => entry.id === id)!.score += value;
-  };
-  add("first-light", entries.length <= 2 ? 6 : 0);
-  add("open-studio", imageCount >= 2 ? 6 : 0);
-  add("portrait", text(student.photo) ? 5 : 0);
-  add("signal-v2", experience.length >= 2 ? 4 : 0);
-  add("cobalt-v2", projects.length >= 2 ? 4 : 0);
-  add(
-    "field-notes",
-    text(student.bio).length > 220 && categoriesPresent >= 2 ? 3 : 0,
-  );
-  add("ledger", entries.length >= 5 && imageCount === 0 ? 4 : 0);
-  add(
-    "nightfall",
-    projects.length >= 2 &&
-      projects.every((entry) => text(entry.description).length >= 80)
-      ? 4
-      : 0,
-  );
-  add("offset", projects.length >= 2 && experience.length >= 1 ? 3 : 0);
-  add("colourblock", categoriesPresent >= 4 ? 4 : 0);
-  return scores
-    .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
-    .slice(0, 3)
-    .map(({ id, score }) => ({
-      id,
-      reason:
-        score > 0
-          ? designReasons[id]
-          : "Another way to present your information, with the same editable content.",
-    }));
+  return options.needsReview ? [] : recommendStudioDesigns(student);
 }
 
 export function mergeStudentProfile(
@@ -541,8 +515,7 @@ export function mergeStudentProfile(
         ? {
             ...section,
             body: nextProfile.bio,
-            visible:
-              section.visible || (!previousBio && Boolean(nextProfile.bio)),
+            visible: section.visible,
           }
         : section;
     }
@@ -567,7 +540,18 @@ export function mergeStudentProfile(
       )
         conflicts.push("Contact text has been edited; kept the existing text.");
       return section.body === oldContact || !section.body
-        ? { ...section, body: newContact }
+        ? {
+            ...section,
+            body: newContact,
+            visible:
+              Boolean(
+                nextProfile.email || nextProfile.links.some((link) => link.url),
+              ) &&
+              (section.visible ||
+                !Boolean(
+                  previous.email || previous.links.some((link) => link.url),
+                )),
+          }
         : section;
     }
     if (

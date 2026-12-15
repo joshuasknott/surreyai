@@ -242,7 +242,7 @@ async function saveOrConfirmExisting({ save, head, key, record }) {
   }
 }
 
-export async function handleWaitlistRequest(request, { save, head, get, saveNotification, sendNotification, notificationFrom, now = () => Date.now(), preview = false, limit = allowedBurst } = {}) {
+export async function handleWaitlistRequest(request, { save, head, get, reserve, saveNotification, sendNotification, notificationFrom, now = () => Date.now(), preview = false, limit = allowedBurst } = {}) {
   if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405, { allow: 'POST' });
   if (!originAllowed(request)) return json({ error: 'Origin not allowed.' }, 403);
   if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') || '')) {
@@ -270,6 +270,9 @@ export async function handleWaitlistRequest(request, { save, head, get, saveNoti
     consentVersion: CONSENT_VERSION,
     source: normalized.value.source,
   };
+  if (reserve && !(await reserve())) {
+    return json({ error: 'Signups are temporarily unavailable. Please try again later.' }, 503, { 'retry-after': '60' });
+  }
   const key = storageKey(record.email, preview);
   let persisted;
   try {

@@ -1,3 +1,5 @@
+import { reserveProviderAttempt } from "@surreysocieties/assistant/server";
+import { visitorKey } from "./visitor";
 import { GoogleGenAI } from "@google/genai";
 
 export type GeminiResponseSchema = Record<string, unknown>;
@@ -26,11 +28,6 @@ type GeminiClient = {
 };
 
 function env(key: string): string | undefined {
-  if (process.env[key] !== undefined) return process.env[key];
-  const metaVal = (import.meta.env as Record<string, any>)[key];
-  if (metaVal !== undefined) {
-    return typeof metaVal === "string" ? metaVal : String(metaVal);
-  }
   return process.env[key];
 }
 
@@ -89,6 +86,8 @@ async function requestContent(
   params: Record<string, unknown>,
   timeoutMs: number
 ): Promise<string | null> {
+  const key = visitorKey();
+  if (!key || !(await reserveProviderAttempt(key))) return null;
   const result = await withTimeout(
     () => client.models.generateContent(params),
     timeoutMs
@@ -106,7 +105,7 @@ export async function generateContent(
   const apiKey = env("GEMINI_API_KEY")!;
   const model = options.model || getModel();
   const fallbackModel = getFallbackModel();
-  const maxTokens = options.maxOutputTokens ?? getMaxTokens();
+  const maxTokens = Math.min(options.maxOutputTokens ?? getMaxTokens(), 12_000);
   const timeoutMs = options.timeoutMs ?? getTimeoutMs();
   const startedAt = Date.now();
 
@@ -132,7 +131,7 @@ export async function generateContent(
     config.responseSchema = options.responseSchema;
   }
 
-  const ai = new GoogleGenAI({ apiKey }) as unknown as GeminiClient;
+  const ai = new GoogleGenAI({ apiKey, httpOptions: { retryOptions: { attempts: 1 }, timeout: timeoutMs } }) as unknown as GeminiClient;
   const models = fallbackModel === model ? [model] : [model, fallbackModel];
 
   for (const candidate of models) {

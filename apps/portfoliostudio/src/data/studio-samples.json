@@ -1,0 +1,1144 @@
+[
+  {
+    "id": "A",
+    "label": "Early-stage",
+    "profile": {
+      "version": 1,
+      "name": "Samira Ellis",
+      "headline": "Geography student",
+      "bio": "I’m interested in how people experience the places they live. Alongside my studies, I work at a neighbourhood café.",
+      "location": "Guildford, UK",
+      "email": "",
+      "photo": "",
+      "links": [],
+      "education": [
+        {
+          "id": "fixture-1",
+          "title": "BSc Geography",
+          "subtitle": "University of Surrey",
+          "description": "First-year study in human and physical geography.",
+          "date": "2026–2029",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        }
+      ],
+      "experience": [
+        {
+          "id": "fixture-2",
+          "title": "Café assistant",
+          "subtitle": "Willow Café · part-time",
+          "description": "Serving customers, preparing drinks and helping the team close the café.",
+          "date": "2025–present",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        }
+      ],
+      "projects": [],
+      "volunteering": [],
+      "skills": [
+        {
+          "id": "fixture-3",
+          "title": "Customer service",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-4",
+          "title": "Teamwork",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-5",
+          "title": "Excel",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-6",
+          "title": "Written communication",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        }
+      ],
+      "interests": [],
+      "achievements": []
+    }
+  },
+  {
+    "id": "B",
+    "label": "Technical",
+    "profile": {
+      "version": 1,
+      "name": "Noah Chen",
+      "headline": "Computer science student building useful software.",
+      "bio": "I enjoy turning everyday problems into small, considered tools. My interests include accessible interfaces, open data and reliable systems.",
+      "location": "Guildford, UK",
+      "email": "noah@example.test",
+      "photo": "",
+      "links": [
+        {
+          "id": "b-github",
+          "label": "GitHub · demo link",
+          "url": "https://github.com/"
+        }
+      ],
+      "education": [
+        {
+          "id": "fixture-7",
+          "title": "BSc Computer Science",
+          "subtitle": "University of Surrey",
+          "description": "Modules include databases, algorithms and human–computer interaction.",
+          "date": "2024–2027",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        }
+      ],
+      "experience": [
+        {
+          "id": "fixture-8",
+          "title": "Software engineering intern",
+          "subtitle": "Northbank Labs · fictional employer",
+          "description": "Built internal interface components and documented their keyboard interactions.",
+          "date": "Summer 2026",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        }
+      ],
+      "projects": [
+        {
+          "id": "fixture-9",
+          "title": "Open routes",
+          "subtitle": "Independent project",
+          "description": "A journey planner exploring accessible travel using open transport data.",
+          "date": "2026",
+          "image": "",
+          "imageAlt": "",
+          "url": "https://example.com/#open-routes",
+          "tags": ["TypeScript", "Open data"]
+        },
+        {
+          "id": "fixture-10",
+          "title": "Study together",
+          "subtitle": "Coursework",
+          "description": "A shared study timer with keyboard controls and a quiet, distraction-free interface.",
+          "date": "2025",
+          "image": "",
+          "imageAlt": "",
+          "url": "https://example.com/#study",
+          "tags": ["React", "Accessibility"]
+        },
+        {
+          "id": "fixture-11",
+          "title": "Library search",
+          "subtitle": "Team coursework",
+          "description": "A searchable library catalogue with saved reading lists and database-backed filters.",
+          "date": "2025",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": ["SQL", "Python"]
+        },
+        {
+          "id": "fixture-12",
+          "title": "Small weather",
+          "subtitle": "Personal experiment",
+          "description": "An exploration of readable forecasts on small screens.",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": ["CSS", "APIs"]
+        }
+      ],
+      "volunteering": [],
+      "skills": [
+        {
+          "id": "fixture-13",
+          "title": "TypeScript",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-14",
+          "title": "React",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-15",
+          "title": "Python",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-16",
+          "title": "SQL",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-17",
+          "title": "Git",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-18",
+          "title": "Accessibility",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        }
+      ],
+      "interests": [
+        {
+          "id": "fixture-19",
+          "title": "Open-source software",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-20",
+          "title": "Cycling",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        }
+      ],
+      "achievements": []
+    }
+  },
+  {
+    "id": "C",
+    "label": "Business & leadership",
+    "profile": {
+      "version": 1,
+      "name": "Priya Okafor",
+      "headline": "Connecting people, policy and practical ideas.",
+      "bio": "I study business management and take an active part in student life. I’m interested in public policy, community organisations and thoughtful communication.",
+      "location": "Surrey, UK",
+      "email": "priya@example.test",
+      "photo": "",
+      "links": [],
+      "education": [
+        {
+          "id": "fixture-21",
+          "title": "BSc Business Management",
+          "subtitle": "University of Surrey",
+          "description": "Study includes organisational behaviour, economics and research methods.",
+          "date": "2024–2027",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        }
+      ],
+      "experience": [
+        {
+          "id": "fixture-22",
+          "title": "Policy internship",
+          "subtitle": "Civic Forum · fictional organisation",
+          "description": "Prepared briefing notes and helped organise round-table discussions.",
+          "date": "Summer 2026",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-23",
+          "title": "Operations assistant",
+          "subtitle": "Cedar Co-operative · fictional employer",
+          "description": "Supported event logistics and kept shared supplier records up to date.",
+          "date": "2025",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        }
+      ],
+      "projects": [],
+      "volunteering": [
+        {
+          "id": "fixture-24",
+          "title": "Society secretary",
+          "subtitle": "Student Debating Society",
+          "description": "Coordinated committee meetings and wrote accessible summaries of decisions.",
+          "date": "2025–present",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-25",
+          "title": "Community volunteer",
+          "subtitle": "Neighbourhood Food Project",
+          "description": "Helped prepare deliveries and welcomed new volunteers.",
+          "date": "2024–present",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        }
+      ],
+      "skills": [
+        {
+          "id": "fixture-27",
+          "title": "Research",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-28",
+          "title": "Public speaking",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-29",
+          "title": "Event coordination",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-30",
+          "title": "Excel",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-31",
+          "title": "Stakeholder communication",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        }
+      ],
+      "interests": [
+        {
+          "id": "fixture-32",
+          "title": "Public policy",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-33",
+          "title": "Community enterprises",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        }
+      ],
+      "achievements": [
+        {
+          "id": "fixture-26",
+          "title": "Faculty essay commendation",
+          "subtitle": "Business School",
+          "description": "Recognised for an essay on community ownership.",
+          "date": "2025",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "D",
+    "label": "Research",
+    "profile": {
+      "version": 1,
+      "name": "Eleanor Park",
+      "headline": "Exploring how cities adapt to a changing climate.",
+      "bio": "I’m a postgraduate researcher interested in urban heat, environmental inequality and the relationship between evidence and policy.",
+      "location": "Guildford, UK",
+      "email": "eleanor@example.test",
+      "photo": "",
+      "links": [],
+      "education": [
+        {
+          "id": "fixture-34",
+          "title": "MSc Environmental Psychology",
+          "subtitle": "University of Surrey",
+          "description": "Dissertation on perceptions of urban green space.",
+          "date": "2025–2026",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-35",
+          "title": "BSc Psychology",
+          "subtitle": "University of Surrey",
+          "description": "",
+          "date": "2022–2025",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        }
+      ],
+      "experience": [],
+      "projects": [
+        {
+          "id": "fixture-36",
+          "title": "Everyday green spaces",
+          "subtitle": "Dissertation research",
+          "description": "A mixed-methods study of how students describe and use urban green space. Includes interviews, field notes and thematic analysis.",
+          "date": "2026",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": ["Interviews", "Thematic analysis"]
+        },
+        {
+          "id": "fixture-37",
+          "title": "Mapping heat perceptions",
+          "subtitle": "Research methods project",
+          "description": "Compared participant descriptions of heat with public neighbourhood data.",
+          "date": "2025",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": ["R", "Spatial analysis"]
+        }
+      ],
+      "volunteering": [],
+      "skills": [
+        {
+          "id": "fixture-40",
+          "title": "R",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-41",
+          "title": "Qualitative interviewing",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-42",
+          "title": "Literature review",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-43",
+          "title": "Research ethics",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        }
+      ],
+      "interests": [
+        {
+          "id": "fixture-44",
+          "title": "Urban environments",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-45",
+          "title": "Climate adaptation",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-46",
+          "title": "Environmental inequality",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        }
+      ],
+      "achievements": [
+        {
+          "id": "fixture-38",
+          "title": "Urban green space and everyday wellbeing",
+          "subtitle": "E. Park · Fictional student research journal",
+          "description": "Synthetic publication entry for layout testing; not a real published paper.",
+          "date": "2026",
+          "image": "",
+          "imageAlt": "",
+          "url": "https://example.com/#paper",
+          "tags": ["Publication"]
+        },
+        {
+          "id": "fixture-39",
+          "title": "Listening to the urban environment",
+          "subtitle": "Postgraduate research symposium",
+          "description": "Synthetic presentation entry for testing conference metadata.",
+          "date": "2026",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": ["Presentation"]
+        }
+      ]
+    }
+  },
+  {
+    "id": "E",
+    "label": "Creative",
+    "profile": {
+      "version": 1,
+      "name": "Luca Bennett",
+      "headline": "Visual communication, material and everyday observation.",
+      "bio": "I’m a design student exploring the relationship between objects, photographs and printed matter. I like work that invites a second look.",
+      "location": "London & Surrey",
+      "email": "luca@example.test",
+      "photo": "",
+      "links": [],
+      "education": [
+        {
+          "id": "fixture-47",
+          "title": "BA Visual Communication",
+          "subtitle": "Fictional School of Art",
+          "description": "Independent studio practice and editorial design.",
+          "date": "2024–2027",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        }
+      ],
+      "experience": [
+        {
+          "id": "fixture-48",
+          "title": "Studio assistant",
+          "subtitle": "Paper Room · fictional studio",
+          "description": "Assisted with print preparation and archive organisation.",
+          "date": "2026",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        }
+      ],
+      "projects": [
+        {
+          "id": "fixture-49",
+          "title": "Studies in balance",
+          "subtitle": "Synthetic visual fixture",
+          "description": "A fictional material-study project used to test portfolio image layouts. The displayed image was generated for this exploration.",
+          "date": "2026",
+          "image": "/images/studio-samples/balance.webp",
+          "imageAlt": "Synthetic still life of red folded paper and a blue ceramic disc",
+          "url": "",
+          "tags": ["Material studies", "Photography"]
+        },
+        {
+          "id": "fixture-50",
+          "title": "A quiet geometry",
+          "subtitle": "Synthetic visual fixture",
+          "description": "A fictional architectural photography series. The displayed image is a generated fixture, not student work.",
+          "date": "2025",
+          "image": "/images/studio-samples/geometry.webp",
+          "imageAlt": "Synthetic photograph of pink curved stairs against a blue sky",
+          "url": "",
+          "tags": ["Photography"]
+        },
+        {
+          "id": "fixture-51",
+          "title": "Collected fragments",
+          "subtitle": "Synthetic visual fixture",
+          "description": "A fictional publication-design exercise with a generated book image.",
+          "date": "2025",
+          "image": "/images/studio-samples/book.webp",
+          "imageAlt": "Synthetic image of an open cream book with a green spine",
+          "url": "",
+          "tags": ["Editorial", "Print"]
+        }
+      ],
+      "volunteering": [],
+      "skills": [
+        {
+          "id": "fixture-52",
+          "title": "Editorial design",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-53",
+          "title": "Photography",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-54",
+          "title": "Art direction",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-55",
+          "title": "Print production",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        }
+      ],
+      "interests": [
+        {
+          "id": "fixture-56",
+          "title": "Bookshops",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-57",
+          "title": "Modern architecture",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        }
+      ],
+      "achievements": []
+    }
+  },
+  {
+    "id": "F",
+    "label": "Multidisciplinary",
+    "profile": {
+      "version": 1,
+      "name": "Alexandra-Mae Fernández-Worthington",
+      "headline": "Research, operations and digital tools for more accessible public services.",
+      "bio": "My work brings together service operations, research and software. I’m returning to university after several years in community organisations, and I’m interested in making complex systems easier to navigate.",
+      "location": "Surrey, UK",
+      "email": "alexandra@example.test",
+      "photo": "",
+      "links": [],
+      "education": [
+        {
+          "id": "fixture-58",
+          "title": "MSc Digital Innovation",
+          "subtitle": "University of Surrey",
+          "description": "Part-time study alongside professional work.",
+          "date": "2025–2027",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-59",
+          "title": "BA Politics and Sociology",
+          "subtitle": "Fictional City University",
+          "description": "",
+          "date": "2017–2020",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        }
+      ],
+      "experience": [
+        {
+          "id": "fixture-60",
+          "title": "Service coordinator",
+          "subtitle": "Civic Practice · fictional organisation",
+          "description": "Coordinated shared tasks, documented decisions and worked with colleagues from different disciplines. Maintained careful records and helped make information easier to understand.",
+          "date": "2026",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-61",
+          "title": "Research assistant",
+          "subtitle": "Local Futures · fictional organisation",
+          "description": "Coordinated shared tasks, documented decisions and worked with colleagues from different disciplines. Maintained careful records and helped make information easier to understand.",
+          "date": "2025",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-62",
+          "title": "Operations associate",
+          "subtitle": "Open Neighbourhoods · fictional organisation",
+          "description": "Coordinated shared tasks, documented decisions and worked with colleagues from different disciplines. Maintained careful records and helped make information easier to understand.",
+          "date": "2024",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-63",
+          "title": "Programme assistant",
+          "subtitle": "Civic Practice · fictional organisation",
+          "description": "Coordinated shared tasks, documented decisions and worked with colleagues from different disciplines. Maintained careful records and helped make information easier to understand.",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-64",
+          "title": "Community support worker",
+          "subtitle": "Local Futures · fictional organisation",
+          "description": "Coordinated shared tasks, documented decisions and worked with colleagues from different disciplines. Maintained careful records and helped make information easier to understand.",
+          "date": "2022",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-65",
+          "title": "Library assistant",
+          "subtitle": "Open Neighbourhoods · fictional organisation",
+          "description": "Coordinated shared tasks, documented decisions and worked with colleagues from different disciplines. Maintained careful records and helped make information easier to understand.",
+          "date": "2021",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-66",
+          "title": "Student ambassador",
+          "subtitle": "Civic Practice · fictional organisation",
+          "description": "Coordinated shared tasks, documented decisions and worked with colleagues from different disciplines. Maintained careful records and helped make information easier to understand.",
+          "date": "2020",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-67",
+          "title": "Retail assistant",
+          "subtitle": "Local Futures · fictional organisation",
+          "description": "Coordinated shared tasks, documented decisions and worked with colleagues from different disciplines. Maintained careful records and helped make information easier to understand.",
+          "date": "2019",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        }
+      ],
+      "projects": [
+        {
+          "id": "fixture-68",
+          "title": "Community information directory",
+          "subtitle": "Independent or collaborative work",
+          "description": "Documented community services in a searchable directory, combining desk research with feedback from volunteers. The project description is intentionally detailed to test comfortable reading width and progressive disclosure. The work involved checking source information, recording decisions, testing clearer wording and reflecting on limitations. The work involved checking source information, recording decisions, testing clearer wording and reflecting on limitations. The work involved checking source information, recording decisions, testing clearer wording and reflecting on limitations. The work involved checking source information, recording decisions, testing clearer wording and reflecting on limitations. ",
+          "date": "2026",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": ["Design", "Digital tools"]
+        },
+        {
+          "id": "fixture-69",
+          "title": "Service accessibility review",
+          "subtitle": "Independent or collaborative work",
+          "description": "An exploratory project combining research, documentation and practical delivery.",
+          "date": "2025",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": ["Research", "Communication"]
+        },
+        {
+          "id": "fixture-70",
+          "title": "Volunteer scheduling tool",
+          "subtitle": "Independent or collaborative work",
+          "description": "An exploratory project combining research, documentation and practical delivery.",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": ["Design", "Digital tools"]
+        },
+        {
+          "id": "fixture-71",
+          "title": "Public policy reading group",
+          "subtitle": "Independent or collaborative work",
+          "description": "An exploratory project combining research, documentation and practical delivery.",
+          "date": "2023",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": ["Research", "Communication"]
+        },
+        {
+          "id": "fixture-72",
+          "title": "Local history archive",
+          "subtitle": "Independent or collaborative work",
+          "description": "An exploratory project combining research, documentation and practical delivery.",
+          "date": "2022",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": ["Design", "Digital tools"]
+        },
+        {
+          "id": "fixture-73",
+          "title": "Open workshop toolkit",
+          "subtitle": "Independent or collaborative work",
+          "description": "An exploratory project combining research, documentation and practical delivery.",
+          "date": "2021",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": ["Research", "Communication"]
+        },
+        {
+          "id": "fixture-74",
+          "title": "Research interview handbook",
+          "subtitle": "Independent or collaborative work",
+          "description": "An exploratory project combining research, documentation and practical delivery.",
+          "date": "2020",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": ["Design", "Digital tools"]
+        },
+        {
+          "id": "fixture-75",
+          "title": "Neighbourhood mapping study",
+          "subtitle": "Independent or collaborative work",
+          "description": "An exploratory project combining research, documentation and practical delivery.",
+          "date": "2019",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": ["Research", "Communication"]
+        }
+      ],
+      "volunteering": [
+        {
+          "id": "fixture-76",
+          "title": "Volunteer mentor",
+          "subtitle": "Community learning programme",
+          "description": "Supported new volunteers with orientation and practical questions.",
+          "date": "2023–present",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        }
+      ],
+      "skills": [
+        {
+          "id": "fixture-79",
+          "title": "Qualitative research",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-80",
+          "title": "Service design",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-81",
+          "title": "Python",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-82",
+          "title": "Project coordination",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-83",
+          "title": "Accessible writing",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-84",
+          "title": "Excel",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-85",
+          "title": "Facilitation",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-86",
+          "title": "Data analysis",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        }
+      ],
+      "interests": [
+        {
+          "id": "fixture-87",
+          "title": "Public services",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-88",
+          "title": "Photography",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-89",
+          "title": "Local history",
+          "subtitle": "",
+          "description": "",
+          "date": "",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        }
+      ],
+      "achievements": [
+        {
+          "id": "fixture-77",
+          "title": "Postgraduate study award",
+          "subtitle": "Fictional education trust",
+          "description": "Support for part-time postgraduate study.",
+          "date": "2025",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        },
+        {
+          "id": "fixture-78",
+          "title": "Community service commendation",
+          "subtitle": "Fictional community association",
+          "description": "",
+          "date": "2022",
+          "image": "",
+          "imageAlt": "",
+          "url": "",
+          "tags": []
+        }
+      ]
+    }
+  }
+]

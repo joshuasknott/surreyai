@@ -21,7 +21,7 @@ export const POST: APIRoute = async ({ request, url }) => {
   try { const body = JSON.parse(raw); email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''; }
   catch { return json({ error: 'Enter a valid committee email.' }, 400); }
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'Enter a valid committee email.' }, 400);
-  const secret = process.env.CLERK_SECRET_KEY || import.meta.env.CLERK_SECRET_KEY;
+  const secret = process.env.CLERK_SECRET_KEY;
   if (!secret || !/^sk_(test|live)_/.test(secret)) return json({ error: 'Email sign-in setup is unavailable. Please try again later.' }, 503);
   try {
     await ensurePlannerAccount(email, secret);

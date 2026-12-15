@@ -1,0 +1,10 @@
+import {mkdir,copyFile} from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import sharp from 'sharp';
+const root=path.dirname(fileURLToPath(import.meta.url));
+await mkdir(path.join(root,'assets'),{recursive:true});
+for(const [name,source] of Object.entries({inter:'@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',fraunces:'@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2',space:'@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2',plex:'@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2'}))await copyFile(path.join(root,'../node_modules',source),path.join(root,'assets',name+'.woff2'));
+const generated='C:/Users/joshh/.codex/generated_images/01a17982-e43f-7621-8046-c38d4fd6e0a3/';
+for(const [name,file] of [['balance','exec-928cab21-0043-4ebf-a1cb-474ed2b44f90.png'],['geometry','exec-cbee7dfe-18bd-4022-9542-8f876511f27f.png'],['book','exec-666185cb-c865-4f06-ae38-111602a13574.png']])await sharp(generated+file).resize(1200).webp({quality:87}).toFile(path.join(root,'assets',name+'.webp'));
+console.log('Copied bundled fonts and three labelled synthetic image fixtures.');

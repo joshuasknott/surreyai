@@ -50,6 +50,8 @@ await build({
 
 await writeFile(
   `${outdir}/_routes.json`,
-  `${JSON.stringify({ version: 1, include: ["/*"], exclude: [] })}\n`,
+  // Public build assets do not need sessions or D1. Keep APIs, uploaded media
+  // and published routes behind the Worker so ownership checks remain intact.
+  `${JSON.stringify({ version: 1, include: ["/*"], exclude: ["/assets/*", "/fonts/*", "/images/*", "/brand/*", "/portfolio-fonts.css", "/favicon.svg"] })}\n`,
   "utf8",
 );

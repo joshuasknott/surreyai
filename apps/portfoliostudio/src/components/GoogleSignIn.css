@@ -1,0 +1,42 @@
+.google-sign-in {
+  margin: 0 0 24px;
+}
+.google-sign-in[hidden],
+.google-sign-in-button[hidden] {
+  display: none;
+}
+.auth-page .form-stack[hidden] {
+  display: none;
+}
+.google-sign-in-button {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-height: 40px;
+}
+.google-sign-in-button > div {
+  display: flex;
+  justify-content: center;
+}
+.google-sign-in-button[inert] {
+  opacity: 0.6;
+}
+.google-sign-in > p {
+  color: var(--muted);
+  font-size: 14px;
+}
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}

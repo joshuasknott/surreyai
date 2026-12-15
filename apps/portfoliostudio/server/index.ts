@@ -9,6 +9,8 @@ type WorkerEnv = {
   ASSETS?: { fetch(request: Request): Promise<Response> };
   ADMIN_USER_IDS?: string;
   ADMIN_BOOTSTRAP_HASH?: string;
+  AUTH_NETWORK_REQUESTS_PER_MINUTE?: string;
+  GOOGLE_CLIENT_ID?: string;
   PUBLIC_APP_URL?: string;
   APP_ORIGIN?: string;
   BYOK_ENCRYPTION_KEY?: string;

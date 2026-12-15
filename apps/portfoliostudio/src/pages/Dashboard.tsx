@@ -73,13 +73,11 @@ export function Dashboard() {
       <main className="page dashboard">
         <div className="page-title-row">
           <div>
-            <span className="eyebrow">YOUR WORKSPACE</span>
             <h1>
               {user
                 ? `Hello, ${user.name.split(" ")[0]}.`
                 : "Your next chapter."}
             </h1>
-            <p>A little space for everything you’re becoming.</p>
           </div>
           <div className="dashboard-import">
             <Link className="button primary" to="/new">

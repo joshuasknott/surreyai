@@ -7,21 +7,35 @@ import {
   FileText,
   Sparkle,
   UploadSimple,
+  Circle,
 } from "@phosphor-icons/react";
-import { Brand, Notice } from "../components/ui";
-import { WorkshopSteps } from "../components/WorkshopSteps";
-import { StudentDetails } from "../components/StudentDetails";
+import { Brand, Notice, Modal } from "../components/ui";
+import { AiProviderChoice } from "../components/AiProviderChoice";
+import { normalizeAiChoice, type AiChoice } from "../lib/ai-choice";
+import { StudentReview } from "../components/StudentReview";
 import { DesignGallery } from "./Designs";
 import {
   createStudentCanvas,
   createPersonalizedPortfolio,
 } from "../data/personalize";
-import { createDraft, api, message, removeDraft } from "../lib/api";
+import {
+  createDraft,
+  api,
+  message,
+  removeDraft,
+  saveDraftToAccount,
+  retainedDraftNotice,
+} from "../lib/api";
 import { useAuth } from "../lib/auth";
-import { readCv } from "../lib/import";
+import { readCvWithReview } from "../lib/import";
+import { CvImportChanges, CvImportSummary } from "../components/CvImportReview";
+import { mergeCvImport } from "../../shared/student-review";
 import {
   extractStudentProfile,
+  deduplicateProfileLinks,
   studentProfileSchema,
+  cvImportReviewSchema,
+  type CvImportReview,
   type StudentProfile,
 } from "../../shared/student";
 import {
@@ -47,12 +61,13 @@ const legacyDesignAliases: Record<string, string> = {
 };
 function normalizeDesignId(value: string): string {
   const id = value.trim().toLowerCase();
-  return legacyDesignAliases[id] || id || "first-light";
+  return legacyDesignAliases[id] || id || "studio-margin-v1";
 }
 type OnboardingSnapshot = {
   version: 1;
   entryIntent: OnboardingEntryIntent;
   step: number;
+  aiChoice?: AiChoice | null;
   manual: boolean;
   name: string;
   headline: string;
@@ -64,6 +79,9 @@ type OnboardingSnapshot = {
   scratch: boolean;
   prompt: string;
   student?: StudentProfile;
+  importedProfile?: StudentProfile;
+  review?: CvImportReview;
+  warnings?: string[];
 };
 function boundedString(value: unknown, max: number): string {
   return typeof value === "string" ? value.slice(0, max) : "";
@@ -74,10 +92,14 @@ function readOnboardingSnapshot(): OnboardingSnapshot | null {
     if (!raw) return null;
     const value = JSON.parse(raw) as Partial<OnboardingSnapshot>;
     if (!value || typeof value !== "object" || value.version !== 1) return null;
+    const student = studentProfileSchema.safeParse(value.student);
+    const imported = studentProfileSchema.safeParse(value.importedProfile);
+    const review = cvImportReviewSchema.safeParse(value.review);
     return {
       version: 1,
       entryIntent: normalizeStoredEntryIntent(value.entryIntent),
-      step: value.step === 1 ? 1 : 0,
+      step: value.step === 2 ? 2 : value.step === 1 ? 1 : 0,
+      aiChoice: normalizeAiChoice(value.aiChoice),
       manual: value.manual === true,
       name: boundedString(value.name, 120),
       headline: boundedString(value.headline, 240),
@@ -88,8 +110,19 @@ function readOnboardingSnapshot(): OnboardingSnapshot | null {
       design: normalizeDesignId(boundedString(value.design, 80)),
       scratch: value.scratch === true,
       prompt: boundedString(value.prompt, 8000),
-      student: studentProfileSchema.safeParse(value.student).success
-        ? studentProfileSchema.parse(value.student)
+      importedProfile: imported.success ? imported.data : undefined,
+      review: review.success ? review.data : undefined,
+      warnings: Array.isArray(value.warnings)
+        ? value.warnings
+            .filter((item): item is string => typeof item === "string")
+            .slice(0, 20)
+            .map((item) => item.slice(0, 500))
+        : [],
+      student: student.success
+        ? {
+            ...student.data,
+            links: deduplicateProfileLinks(student.data.links),
+          }
         : undefined,
     };
   } catch {
@@ -111,6 +144,10 @@ export function Onboarding() {
       ? (restored?.entryIntent ?? entryIntent)
       : entryIntent;
   const [step, setStep] = useState(resume?.step || 0);
+  const [aiChoice, setAiChoice] = useState<AiChoice | null>(
+    resume?.aiChoice || null,
+  );
+  const [providerBusy, setProviderBusy] = useState(false);
   const [manual, setManual] = useState(resume?.manual || false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -143,15 +180,40 @@ export function Onboarding() {
   const [cv, setCv] = useState(resume?.cv || "");
   const [filename, setFilename] = useState(resume?.filename || "");
   const [design, setDesign] = useState(
-    normalizeDesignId(params.get("design") || resume?.design || "first-light"),
+    normalizeDesignId(
+      params.get("design") || resume?.design || "studio-margin-v1",
+    ),
   );
   const [scratch, setScratch] = useState(
     entryIntent === "scratch" ||
       (entryIntent === "default" && resume?.scratch === true),
   );
   const [prompt, setPrompt] = useState(resume?.prompt || "");
-  const [warnings, setWarnings] = useState<string[]>([]);
+  const [warnings, setWarnings] = useState<string[]>(resume?.warnings || []);
+  const [importedProfile, setImportedProfile] = useState<
+    StudentProfile | undefined
+  >(
+    () =>
+      resume?.importedProfile ||
+      (resume?.cv ? extractStudentProfile(resume.cv).profile : undefined),
+  );
+  const [review, setReview] = useState<CvImportReview | undefined>(
+    () =>
+      resume?.review ||
+      (resume?.cv ? extractStudentProfile(resume.cv).review : undefined),
+  );
+  const [pasteOpen, setPasteOpen] = useState(false);
+  const [pasteText, setPasteText] = useState("");
+  const [pendingImport, setPendingImport] = useState<{
+    extraction: ReturnType<typeof extractStudentProfile>;
+    text: string;
+    filename: string;
+    merged: ReturnType<typeof mergeCvImport>;
+    warnings: string[];
+  } | null>(null);
   const [aiBusy, setAiBusy] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [importMessage, setImportMessage] = useState("");
   useEffect(() => {
     try {
       sessionStorage.setItem(
@@ -160,6 +222,7 @@ export function Onboarding() {
           version: 1,
           entryIntent: snapshotIntent,
           step,
+          aiChoice,
           manual,
           name: student.name,
           headline: student.headline,
@@ -171,6 +234,9 @@ export function Onboarding() {
           scratch,
           prompt,
           student,
+          importedProfile,
+          review,
+          warnings,
         } satisfies OnboardingSnapshot),
       );
     } catch {
@@ -178,6 +244,7 @@ export function Onboarding() {
     }
   }, [
     step,
+    aiChoice,
     manual,
     student,
     cv,
@@ -186,7 +253,59 @@ export function Onboarding() {
     snapshotIntent,
     scratch,
     prompt,
+    importedProfile,
+    review,
+    warnings,
   ]);
+  const commitImport = (
+    extraction: ReturnType<typeof extractStudentProfile>,
+    text: string,
+    nextFilename: string,
+    nextProfile: StudentProfile,
+    readWarnings: string[] = [],
+  ) => {
+    setStudent((current) => ({ ...nextProfile, photo: current.photo }));
+    setImportedProfile(extraction.profile);
+    setReview({
+      ...extraction.review,
+      needsReview: extraction.review.needsReview || readWarnings.length > 0,
+    });
+    setWarnings([...new Set([...readWarnings, ...extraction.warnings])]);
+    setCv(text);
+    setFilename(nextFilename);
+    setManual(true);
+    setError("");
+    setImportMessage(
+      "Details updated from the imported text. Review the fields before continuing.",
+    );
+    setPendingImport(null);
+    setPasteOpen(false);
+  };
+  const offerImport = (
+    extraction: ReturnType<typeof extractStudentProfile>,
+    text: string,
+    nextFilename: string,
+    readWarnings: string[] = [],
+  ) => {
+    const merged = mergeCvImport(student, importedProfile, extraction.profile);
+    if (merged.preserved.length) {
+      setPasteOpen(false);
+      setPendingImport({
+        extraction,
+        text,
+        filename: nextFilename,
+        merged,
+        warnings: readWarnings,
+      });
+    } else
+      commitImport(
+        extraction,
+        text,
+        nextFilename,
+        merged.profile,
+        readWarnings,
+      );
+  };
   const startAgain = () => {
     try {
       sessionStorage.removeItem(onboardingStorageKey);
@@ -196,21 +315,30 @@ export function Onboarding() {
     window.location.assign("/new");
   };
   const upload = async (file?: File) => {
-    if (!file) return;
+    if (!file || busy || aiBusy || photoBusy) return;
     setBusy(true);
     setError("");
     try {
-      const text = await readCv(file);
-      setCv(text);
-      setFilename(file.name);
-      const extracted = extractStudentProfile(text);
-      setStudent(extracted.profile);
-      setWarnings(extracted.warnings);
-      setManual(true);
+      const result = await readCvWithReview(file);
+      offerImport(
+        extractStudentProfile(result.text),
+        result.text,
+        file.name,
+        result.warnings,
+      );
     } catch (e) {
       setError(message(e));
     } finally {
       setBusy(false);
+      if (input.current) input.current.value = "";
+    }
+  };
+  const reapplyCv = () => {
+    if (!cv.trim() || busy || aiBusy || photoBusy) return;
+    try {
+      offerImport(extractStudentProfile(cv), cv, filename);
+    } catch (error) {
+      setError(message(error));
     }
   };
   const improveWithAi = async () => {
@@ -235,15 +363,26 @@ export function Onboarding() {
         throw new Error(
           "The AI returned details that need a little more review.",
         );
-      setStudent(parsed.data);
-      setWarnings(result.warnings || []);
+      const local = extractStudentProfile(cv);
+      offerImport(
+        {
+          ...local,
+          profile: parsed.data,
+          warnings: result.warnings || [],
+          review: { ...local.review, needsReview: true },
+        },
+        cv,
+        filename,
+      );
     } catch (e) {
       setError(message(e));
     } finally {
       setAiBusy(false);
     }
   };
-  const finish = () => {
+  const finish = async (mode: AiChoice["mode"]) => {
+    if (busy) return;
+    setBusy(true);
     setError("");
     try {
       const normalizedStudent = studentProfileSchema.parse({
@@ -275,7 +414,7 @@ export function Onboarding() {
           description: normalizedStudent.bio.slice(0, 400),
         },
       };
-      const project = createDraft(document, "society");
+      const project = createDraft(document, mode);
       const brief = cv || (scratch && prompt);
       if (brief) {
         try {
@@ -299,44 +438,76 @@ export function Onboarding() {
           );
         }
       }
+      const saved = await saveDraftToAccount(project);
       try {
         sessionStorage.removeItem(onboardingStorageKey);
       } catch {
         /* best effort */
       }
-      navigate(`/editor/${project.id}`);
+      navigate(`/editor/${saved.project.id}`, {
+        state: {
+          migrationNotice: saved.draftRetained ? retainedDraftNotice : "",
+        },
+      });
     } catch (e) {
       setError(message(e));
+    } finally {
+      setBusy(false);
     }
   };
   return (
-    <>
-      <header className="app-header">
+    <div className="onboarding-shell">
+      <header className="app-header review-header">
         <Brand />
-        <span className="onboarding-progress">
-          Step {step + 1} of 4{" "}
-          <span>{["Your details", "Choose a design"][step]}</span>
-        </span>
+        <nav aria-label="Portfolio progress" className="review-progress">
+          {["Details", "Design", "AI provider", "Personalise", "Publish"].map(
+            (label, index) => (
+              <button
+                key={label}
+                aria-current={step === index ? "step" : undefined}
+                disabled={
+                  index > 2 ||
+                  providerBusy ||
+                  (index > 0 && (!manual || !student.name.trim())) ||
+                  busy ||
+                  aiBusy ||
+                  photoBusy
+                }
+                onClick={() => {
+                  setError("");
+                  setStep(index);
+                  window.scrollTo(0, 0);
+                }}
+              >
+                {step === index && <Circle size={10} weight="fill" />}
+                {label}
+              </button>
+            ),
+          )}
+        </nav>
+        <span className="review-step-count">Step {step + 1} of 5</span>
       </header>
       <main
-        className={`onboarding onboarding-simple ${step === 1 && !scratch ? "onboarding-gallery" : ""}`}
+        className={`onboarding onboarding-simple onboarding-redesign ${step === 2 ? "onboarding-provider" : ""} ${step === 1 && !scratch ? "onboarding-gallery" : ""}`}
       >
-        <WorkshopSteps current={step === 0 ? "details" : "design"} />
-        {resume && (
-          <button className="text-button onboarding-reset" onClick={startAgain}>
-            Start again
-          </button>
-        )}
         <div className="onboarding-heading">
-          <span className="eyebrow">
-            {["FIRST, A LITTLE ABOUT YOU", "MAKE IT YOURS"][step]}
-          </span>
-          <h1>{["Let’s start with you.", "Choose a starting point."][step]}</h1>
+          <h1>
+            {step === 0
+              ? manual
+                ? "A little about you."
+                : "Start with your CV."
+              : step === 1
+                ? "Choose a starting point."
+                : "Choose your AI provider."}
+          </h1>
           <p>
             {
               [
-                "Bring your CV, or add a few details. You can change everything later.",
-                "Pick one of ten designs, or describe a blank canvas for AI to shape.",
+                cv
+                  ? "We’ve filled this in from your CV. Review and adjust anything below."
+                  : "Bring your CV, or add a few details. You can change everything later.",
+                "Preview twelve designs with your CV, or start with a blank canvas.",
+                "Choose what powers your portfolio assistant. You can change this later in Settings.",
               ][step]
             }
           </p>
@@ -365,10 +536,28 @@ export function Onboarding() {
                 </button>
                 <button
                   className="text-button manual-option"
-                  onClick={() => setManual(true)}
+                  onClick={() => {
+                    setError("");
+                    setManual(true);
+                  }}
                 >
                   I’ll enter my details instead <ArrowRight />
                 </button>
+                <button
+                  className="text-button manual-option"
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    setPasteText(cv);
+                    setPasteOpen(true);
+                  }}
+                >
+                  Paste CV text
+                </button>
+                <p className="help-text">
+                  English and common French section headings are supported.
+                  Other sections are kept for review.
+                </p>
                 <p className="privacy-note">
                   Your original CV stays on your device. Review your details
                   before adding them to your website.
@@ -382,6 +571,13 @@ export function Onboarding() {
                       <FileText />
                       <span>{filename}</span>
                       <Check />
+                      <button
+                        className="review-edit"
+                        disabled={busy || aiBusy || photoBusy}
+                        onClick={() => input.current?.click()}
+                      >
+                        Replace<span className="sr-only"> CV</span>
+                      </button>
                     </>
                   ) : (
                     <span>
@@ -389,7 +585,6 @@ export function Onboarding() {
                     </span>
                   )}
                 </div>
-                <StudentDetails value={student} onChange={setStudent} />
                 {warnings.length > 0 && (
                   <div className="student-import-warnings" role="status">
                     <strong>Worth checking</strong>
@@ -400,8 +595,40 @@ export function Onboarding() {
                     </ul>
                   </div>
                 )}
+                {review && (
+                  <CvImportSummary
+                    review={review}
+                    value={student}
+                    onChange={setStudent}
+                    disabled={busy || aiBusy || photoBusy}
+                    onReviewChange={(next) => {
+                      setReview(next);
+                      setWarnings((current) =>
+                        current.filter(
+                          (warning) =>
+                            !warning.includes("needs a category") ||
+                            next.unclassified.some((item) =>
+                              warning.includes(item.heading),
+                            ),
+                        ),
+                      );
+                    }}
+                  />
+                )}
+                <StudentReview
+                  value={student}
+                  onChange={setStudent}
+                  disabled={busy || aiBusy}
+                  onBusyChange={setPhotoBusy}
+                  importSources={review?.sources}
+                />
+                {importMessage && (
+                  <p className="help-text" role="status">
+                    {importMessage}
+                  </p>
+                )}
                 {cv && (
-                  <details>
+                  <details className="review-import-tools">
                     <summary>Review imported text</summary>
                     <textarea
                       aria-label="Imported CV text"
@@ -415,9 +642,21 @@ export function Onboarding() {
                       want to share.
                     </p>
                     <button
+                      className="button secondary small"
+                      type="button"
+                      disabled={!cv.trim() || busy || aiBusy || photoBusy}
+                      onClick={reapplyCv}
+                    >
+                      Refresh details from CV
+                    </button>
+                    <p className="help-text">
+                      Refreshes unchanged details and lets you review any
+                      conflicts with your edits. Your profile photo is kept.
+                    </p>
+                    <button
                       className="text-button ai-extract-button"
                       type="button"
-                      disabled={aiBusy}
+                      disabled={busy || aiBusy || photoBusy}
                       onClick={() => void improveWithAi()}
                     >
                       <Sparkle />
@@ -429,13 +668,35 @@ export function Onboarding() {
                     </button>
                   </details>
                 )}
+                {!filename && (
+                  <button
+                    className="text-button"
+                    disabled={busy || aiBusy || photoBusy}
+                    onClick={() => input.current?.click()}
+                  >
+                    <UploadSimple />
+                    {filename ? "Choose another CV" : "Upload a CV"}
+                  </button>
+                )}
                 <button
                   className="text-button"
-                  onClick={() => input.current?.click()}
+                  type="button"
+                  disabled={busy || aiBusy || photoBusy}
+                  onClick={() => {
+                    setPasteText(cv);
+                    setPasteOpen(true);
+                  }}
                 >
-                  <UploadSimple />
-                  {filename ? "Choose another CV" : "Upload a CV"}
+                  Paste CV text
                 </button>
+                {resume && (
+                  <button
+                    className="text-button review-reset"
+                    onClick={startAgain}
+                  >
+                    Start again
+                  </button>
+                )}
               </>
             )}
             <input
@@ -443,6 +704,7 @@ export function Onboarding() {
               type="file"
               accept=".pdf,.docx,.txt"
               hidden
+              aria-label="Upload your CV"
               onChange={(e) => void upload(e.target.files?.[0])}
             />
           </div>
@@ -485,40 +747,128 @@ export function Onboarding() {
               <DesignGallery
                 selected={design}
                 student={student}
+                needsReview={review?.needsReview}
                 onChoose={(id) => setDesign(id)}
               />
             )}
           </>
         )}
-        <div className="onboarding-bottom">
-          <button
-            className="text-button"
-            onClick={() => (step ? setStep(step - 1) : navigate("/"))}
-          >
-            <ArrowLeft />
-            Back
-          </button>
-          <button
-            className="button primary"
-            disabled={
-              busy || aiBusy || (step === 0 && manual && !student.name.trim())
-            }
-            onClick={() => {
-              if (step === 0 && !manual) {
-                setManual(true);
-                return;
-              }
-              if (step < 1) {
-                setStep(step + 1);
-                window.scrollTo(0, 0);
-              } else finish();
+        {step === 2 && (
+          <AiProviderChoice
+            value={aiChoice}
+            onChange={setAiChoice}
+            onComplete={finish}
+            onBusyChange={setProviderBusy}
+            onBack={() => {
+              setError("");
+              setStep(1);
+              window.scrollTo(0, 0);
             }}
-          >
-            {step === 1 ? "Open my editor" : "Continue"}
-            <ArrowRight />
-          </button>
-        </div>
+          />
+        )}
+        {step < 2 && (
+          <div className="onboarding-bottom">
+            <button
+              className="text-button"
+              onClick={() => {
+                setError("");
+                if (step) setStep(step - 1);
+                else navigate("/");
+              }}
+            >
+              <ArrowLeft />
+              Back
+            </button>
+            <button
+              className="button primary"
+              disabled={
+                busy ||
+                aiBusy ||
+                photoBusy ||
+                (step === 0 && manual && !student.name.trim())
+              }
+              onClick={() => {
+                setError("");
+                if (step === 0 && !manual) {
+                  setManual(true);
+                  return;
+                }
+                if (step < 2) {
+                  setStep(step + 1);
+                  window.scrollTo(0, 0);
+                }
+              }}
+            >
+              {step === 1
+                ? "Choose AI provider"
+                : manual
+                  ? "Choose a design"
+                  : "Continue"}
+              <ArrowRight />
+            </button>
+          </div>
+        )}
       </main>
-    </>
+      {pasteOpen && (
+        <Modal title="Paste CV text" wide onClose={() => setPasteOpen(false)}>
+          <p>
+            Paste the text in reading order. It stays on your device and goes
+            through the same editable review.
+          </p>
+          <label>
+            CV text
+            <textarea
+              rows={12}
+              value={pasteText}
+              maxLength={40000}
+              onChange={(event) => setPasteText(event.target.value)}
+            />
+          </label>
+          <div className="review-import-actions">
+            <button
+              type="button"
+              className="button secondary"
+              onClick={() => setPasteOpen(false)}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="button primary"
+              disabled={!pasteText.trim()}
+              onClick={() => {
+                try {
+                  offerImport(
+                    extractStudentProfile(pasteText),
+                    pasteText,
+                    "Pasted CV text",
+                  );
+                } catch (error) {
+                  setError(message(error));
+                }
+              }}
+            >
+              Autofill from text
+            </button>
+          </div>
+        </Modal>
+      )}
+      {pendingImport && (
+        <CvImportChanges
+          result={pendingImport.merged}
+          incoming={pendingImport.extraction.profile}
+          onClose={() => setPendingImport(null)}
+          onApply={(profile) =>
+            commitImport(
+              pendingImport.extraction,
+              pendingImport.text,
+              pendingImport.filename,
+              profile,
+              pendingImport.warnings,
+            )
+          }
+        />
+      )}
+    </div>
   );
 }

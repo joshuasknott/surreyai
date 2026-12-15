@@ -1,3 +1,4 @@
+import { withVisitor } from "../../../lib/server/ai/visitor";
 import type { APIRoute } from 'astro';
 import { createConvexClient } from '@surreysocieties/admin';
 import { api } from '../../../../../../convex/_generated/api';
@@ -7,7 +8,7 @@ import { generateContent, isAIEnabled } from '../../../lib/server/ai/gemini';
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
-export const POST: APIRoute = async ({ request, url }) => {
+export const POST: APIRoute = withVisitor(async ({ request, url }) => {
   if (request.headers.get('origin') && request.headers.get('origin') !== url.origin) return json({ error: 'Use the committee planner to create a draft.' }, 403);
   const token = request.headers.get('authorization')?.match(/^Bearer (\S+)$/)?.[1];
   if (!token) return json({ error: 'Committee sign-in required.' }, 401);
@@ -50,4 +51,4 @@ export const POST: APIRoute = async ({ request, url }) => {
     const tasks = Array.isArray(parsed.tasks) ? parsed.tasks.filter((text: unknown): text is string => typeof text === 'string' && !!text.trim()).slice(0, 8).map((text: string) => ({ text: text.trim().slice(0, 300), done: false })) : [];
     return json({ activity: cleanActivity(activity), tasks });
   } catch { return json({ error: 'Could not create a usable draft. Try again or add the activity manually.' }, 502); }
-};
+});

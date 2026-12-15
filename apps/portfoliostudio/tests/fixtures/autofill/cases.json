@@ -1,0 +1,284 @@
+[
+  {
+    "id": "01-engineer",
+    "label": "Conventional graduate engineering CV",
+    "text": "Alex Morgan\nGraduate software engineer\nGuildford, UK | alex.morgan@example.com\ngithub.com/alex-morgan | linkedin.com/in/alex-morgan\n\nProfile\nI build accessible software for student communities and measure whether it helps.\n\nEducation\nBSc Computer Science, University of Surrey, 2023–2026\nFirst class honours. Dissertation on accessible route planning.\n\nExperience\nSoftware Engineering Intern | Bright Labs | June 2025 – September 2025\n• Built a reporting dashboard used by 28 colleagues.\n• Reduced weekly reporting time from 90 minutes to 20 minutes.\n\nLibrary Assistant | Campus Library | 2023–2024\n• Helped visitors locate study resources and use accessible computers.\n\nProjects\nCampus Routes: A keyboard-accessible route planner for new students.\nhttps://campus-routes.example.org\n\nRevision Cards: A spaced-repetition tool built with TypeScript and SQLite.\nhttps://revision.example.org\n\nVolunteering\nMentor | Code Club | 2024–Present\n• Helped beginners write their first Python programs.\n\nSkills\nTypeScript, Python, SQL, Accessibility, Git\n\nInterests\nClimbing; Photography\n\nAchievements\nUniversity Hackathon finalist, 2025\n",
+    "expected": {
+      "name": "Alex Morgan",
+      "counts": {
+        "education": 1,
+        "experience": 2,
+        "projects": 2,
+        "volunteering": 1,
+        "skills": 5,
+        "interests": 2,
+        "achievements": 1
+      },
+      "keep": [
+        "28 colleagues",
+        "90 minutes to 20 minutes",
+        "First class honours"
+      ]
+    },
+    "note": ""
+  },
+  {
+    "id": "02-first-year",
+    "label": "Sparse first-year CV without employment or contact details",
+    "text": "Nia Patel\nFirst-year biology student\n\nEducation\nBSc Biological Sciences, University of Surrey, 2026–2029\n\nSkills\nTeamwork, Microsoft Excel\n\nInterests\nBirdwatching; Netball\n",
+    "expected": {
+      "name": "Nia Patel",
+      "counts": {
+        "education": 1,
+        "skills": 2,
+        "interests": 2
+      },
+      "keep": [
+        "Biological Sciences"
+      ]
+    },
+    "note": ""
+  },
+  {
+    "id": "03-humanities",
+    "label": "Humanities CV with compound headings and compact roles",
+    "text": "Riley Harper\nFinal-year History & Politics student\nLondon, UK | riley.harper@example.com\nhttps://riley.example.org\n\nPersonal Profile\nI research how public decisions affect local communities. I write clear explanations and organise student events.\n\nEducation & Qualifications\nBA History and Politics | University of Surrey | 2023–2026\nDissertation: Public libraries and local government since 1997.\n\nWork Experience & Leadership\nPresident, Debate Society, 2025–2026; Research Assistant, Civic Archive, 2024–2025\n\nResearch & Personal Projects\nArchive Map: An interactive index of 120 local oral-history recordings.\nPolicy Notes: Plain-language summaries of council meeting minutes.\n\nTechnical & Transferable Skills\nResearch: Archive research, Interviewing, Source evaluation\nCommunication: Public speaking, Editing, Stakeholder coordination\n\nVolunteering & Activities\nHistory Course Representative, University of Surrey, 2024–2025\n\nAwards & Achievements\nDepartment essay prize, 2025\n",
+    "expected": {
+      "name": "Riley Harper",
+      "counts": {
+        "education": 1,
+        "experience": 2,
+        "projects": 2,
+        "skills": 6,
+        "volunteering": 1,
+        "achievements": 1
+      },
+      "keep": [
+        "120 local",
+        "Department essay prize"
+      ]
+    },
+    "note": ""
+  },
+  {
+    "id": "04-career-change",
+    "label": "Career changer with employer-first roles and numeric dates",
+    "text": "Sam Okafor\nData analyst transitioning from hospitality\nManchester, UK | sam.okafor@example.com\n\nSummary\nI combine eight years of customer operations experience with practical data analysis.\n\nEducation\nMSc Data Science\nUniversity of Surrey\n09/2025 – 09/2026\n\nEmployment History\nCedar Hospitality\nOperations Manager\n03/2018 – 08/2025\n• Managed 24 staff across two locations.\n• Cut food waste by 18% using weekly stock analysis.\n\nParkside Hotel\nFront Desk Assistant\n07/2016 – 02/2018\n• Resolved guest enquiries and handled rota changes.\n\nProjects\nDemand Forecast: Compared seasonal forecasting methods using Python.\n\nCore Skills\nPython, SQL, Excel, Power BI, Team leadership\n",
+    "expected": {
+      "name": "Sam Okafor",
+      "counts": {
+        "education": 1,
+        "experience": 2,
+        "projects": 1,
+        "skills": 5
+      },
+      "keep": [
+        "24 staff",
+        "18%",
+        "Operations Manager",
+        "Cedar Hospitality"
+      ]
+    },
+    "note": ""
+  },
+  {
+    "id": "05-researcher",
+    "label": "Researcher with publications, DOI and qualifications",
+    "text": "Dr Amina Yusuf\nHuman-computer interaction researcher\nCambridge, UK | amina.yusuf@example.com\nhttps://orcid.org/0000-0000-0000-0000\n\nResearch Profile\nI study how accessible interfaces affect independent learning.\n\nEducation\nPhD Human-Computer Interaction | University of Surrey | 2022–2026\nMSc Psychology | Example University | 2021–2022\n\nResearch Experience\nResearch Assistant | Inclusive Systems Lab | 2023–2026\n• Conducted interviews with 36 participants.\n\nPublications\nYusuf, A. and Chen, L. (2026). Accessible revision interfaces. Fictional HCI Workshop. https://doi.org/10.0000/example-one\nYusuf, A. (2025). Learning without a mouse. Fictional Interaction Symposium. https://doi.org/10.0000/example-two\n\nTeaching Experience\nSeminar Tutor | Example University | 2024–2026\n• Taught research methods to 60 students.\n\nCertifications\nAssociate Fellow of a fictional teaching academy, 2026\n\nSkills\nInterviews, R, Thematic analysis, Accessible prototyping\n",
+    "expected": {
+      "name": "Dr Amina Yusuf",
+      "counts": {
+        "education": 2,
+        "experience": 2,
+        "skills": 4,
+        "achievements": 3
+      },
+      "keep": [
+        "36 participants",
+        "60 students",
+        "Accessible revision interfaces",
+        "Learning without a mouse"
+      ]
+    },
+    "note": "All publications and awards are fictional. Expect publication URLs to remain attached to their records."
+  },
+  {
+    "id": "06-creative",
+    "label": "Creative CV with no photos or project images",
+    "text": "Jamie Santos\nGraphic designer and illustrator\nBrighton, UK | jamie.santos@example.com\nhttps://jamie.example.design | https://behance.net/jamie-example\n\nAbout Me\nI make practical visual identities for community organisations.\n\nEducation\nBA Graphic Communication | Example Art School | 2023–2026\n\nSelected Work\nRiverside Festival: A flexible identity, accessible programme and volunteer signage for a community arts weekend.\nFood Bank Guide: An illustrated guide explaining opening hours, referrals and available support.\nLocal Stories: An editorial publication based on interviews with ten independent shop owners.\n\nProfessional Experience\nFreelance Designer | Self-employed | 2024–Present\n• Delivered print and digital work for five community organisations.\n\nSkills\nFigma, InDesign, Illustration, Art direction, Print production\n",
+    "expected": {
+      "name": "Jamie Santos",
+      "counts": {
+        "education": 1,
+        "experience": 1,
+        "projects": 3,
+        "skills": 5
+      },
+      "keep": [
+        "ten independent",
+        "five community organisations",
+        "volunteer signage"
+      ]
+    },
+    "note": ""
+  },
+  {
+    "id": "07-international",
+    "label": "International CV with accents, non-English headings and phone",
+    "text": "José María da Silva\nDéveloppeur logiciel\nLocation: São Paulo, Brasil\njose.silva@example.com | +55 11 90000 0000\nhttps://josé.example.org\n\nProfil\nJe développe des outils accessibles pour les associations étudiantes.\n\nFormation\nLicence Informatique | Université Exemple | 2022–2025\n\nExpérience professionnelle\nDéveloppeur junior | Atelier Exemple | 2024–2025\n• Création d’un tableau de bord accessible.\n\nCompétences\nPython, JavaScript, SQL\n\nLangues\nPortugais natif; Français courant; Anglais professionnel\n",
+    "expected": {
+      "name": "José María da Silva",
+      "counts": {
+        "education": 1,
+        "experience": 1,
+        "skills": 6
+      },
+      "keep": [
+        "Atelier Exemple",
+        "Portugais natif"
+      ]
+    },
+    "note": "Internationalisation capability probe; do not imply support is promised."
+  },
+  {
+    "id": "08-inline",
+    "label": "Compact CV using inline headings, skills groups and semicolons",
+    "text": "Priya Nair\nMathematics and statistics student\nLocation: Reading, UK\npriya.nair@example.com\nProfile: I turn messy datasets into clear explanations for non-specialists.\nEducation: BSc Mathematics and Statistics, University of Surrey, 2023–2026\nExperience: Data Intern, Sample Analytics, Jun–Aug 2025; Peer Tutor, University of Surrey, 2024–Present\nProjects: Commuting Patterns: Analysed 5,000 journeys using R.\nSkills: Languages: Python, R, SQL; Tools: Git, Excel, Tableau\nInterests: Running; Chess\nAwards: Statistics project prize, 2025\n",
+    "expected": {
+      "name": "Priya Nair",
+      "counts": {
+        "education": 1,
+        "experience": 2,
+        "projects": 1,
+        "skills": 6,
+        "interests": 2,
+        "achievements": 1
+      },
+      "keep": [
+        "5,000 journeys",
+        "Sample Analytics",
+        "Peer Tutor"
+      ]
+    },
+    "note": ""
+  },
+  {
+    "id": "09-headings",
+    "label": "English CV with common alternative headings",
+    "text": "Taylor Brooks\nProduct researcher\nBristol, UK | taylor.brooks@example.com\n\nProfessional Summary\nI help teams understand what people need before they build.\n\nAcademic Background\nMSc Human Factors | Example University | 2024–2025\n\nProfessional History\nUX Researcher | North Studio | 2022–2024\n• Interviewed 42 customers and synthesised findings into a roadmap.\n\nSelected Client Engagements\nAccessible Booking: Redesigned the research plan for a community transport service.\n\nKey Capabilities\nUser interviews, Usability testing, Figma\n\nProfessional Memberships\nMember, Fictional Research Network, 2025\n\nInterests\nTrail running\n",
+    "expected": {
+      "name": "Taylor Brooks",
+      "counts": {
+        "education": 1,
+        "experience": 1,
+        "projects": 1,
+        "skills": 3,
+        "interests": 1
+      },
+      "keep": [
+        "42 customers",
+        "Accessible Booking",
+        "Usability testing"
+      ]
+    },
+    "note": ""
+  },
+  {
+    "id": "10-private-data",
+    "label": "CV with private header and referee information",
+    "text": "Morgan Ellis\nSoftware engineering student\nmorgan.ellis@example.com\nMobile: +44 7700 900123\nAddress: 24 Fictional Road, Guildford, GU2 7XX\nDate of Birth: 1 January 2000\nNational Insurance Number: QQ 12 34 56 C\nPassport Number: TEST000000\n\nProfile\nI build web applications and document the choices behind them.\n\nEducation\nBSc Software Engineering | University of Surrey | 2023–2026\n\nExperience\nDeveloper Intern | Example Studio | 2025\n• Built an internal tool using React.\n\nSkills\nReact, TypeScript, Git\n\nReferences\nReferee: Professor Fictional Person\nEmail: fictional.referee@example.com\nMobile: +44 7700 900456\n",
+    "expected": {
+      "name": "Morgan Ellis",
+      "counts": {
+        "education": 1,
+        "experience": 1,
+        "skills": 3
+      },
+      "keep": [
+        "internal tool"
+      ],
+      "exclude": [
+        "QQ 12 34 56 C",
+        "TEST000000",
+        "24 Fictional Road",
+        "1 January 2000",
+        "fictional.referee@example.com"
+      ]
+    },
+    "note": "Every contact and identifier is synthetic, using test values. Check public output separately from private imported text."
+  },
+  {
+    "id": "11-long-text",
+    "label": "Long name, long headline, URL and detailed project text",
+    "text": "Alexandra-Marguerite van der Westhuizen-Chowdhury\nHeadline: Multidisciplinary environmental systems engineering researcher developing accessible climate decision-support tools for local authorities and coastal communities\nLocation: Newcastle upon Tyne, United Kingdom\nalexandra.marguerite@example.com\nhttps://climate.example.org/research/community-coastal-adaptation-and-accessible-decision-support\n\nProfile\nI work across environmental science, engineering and community research to help local teams compare climate adaptation options. My projects explain uncertainty in plain language and make the underlying assumptions available for review.\n\nEducation\nMEng Environmental Systems Engineering | Fictional Institute of Technology | 2021–2026\n\nProjects\nCommunityCoastalAdaptationDecisionSupportToolkit: A browser-based tool that compares flood adaptation options and explains how the ranking changes when residents choose different assumptions. The prototype includes keyboard navigation, tabular alternatives to charts, downloadable evidence, and an explicit account of uncertainty. I designed the research protocol, built the data pipeline, facilitated three community workshops, and documented the limitations of the model rather than presenting scenario estimates as predictions.\nhttps://climate.example.org/research/community-coastal-adaptation-and-accessible-decision-support\n\nSkills\nEnvironmental impact assessment, Interdisciplinary stakeholder coordination, Accessible data visualisation, Python\n",
+    "expected": {
+      "name": "Alexandra-Marguerite van der Westhuizen-Chowdhury",
+      "counts": {
+        "education": 1,
+        "projects": 1,
+        "skills": 4
+      },
+      "keep": [
+        "three community workshops",
+        "Interdisciplinary stakeholder coordination",
+        "rather than presenting scenario estimates"
+      ]
+    },
+    "note": ""
+  },
+  {
+    "id": "12-no-name",
+    "label": "CV with no name and an unidentified applicant",
+    "text": "Curriculum Vitae\nGraduate data analyst\napplicant@example.com\n\nProfile\nI build reproducible analyses and explain the assumptions behind them.\n\nEducation\nMSc Data Analytics | Example University | 2025–2026\n\nSkills\nPython, SQL, Excel\n",
+    "expected": {
+      "name": "",
+      "counts": {
+        "education": 1,
+        "skills": 3
+      },
+      "keep": [
+        "reproducible analyses"
+      ]
+    },
+    "note": ""
+  },
+  {
+    "id": "13-dense",
+    "label": "Dense CV with 45 short roles to probe import limits",
+    "text": "Casey Blake\nResearch analyst\ncasey.blake@example.com\n\nProfile\nI conduct short research engagements and document their findings.\n\nEducation\nBA Social Science | Example University | 2020–2023\n\nExperience\nAnalyst 01 | Example Organisation 01 | 2025\n• Delivered study 01 and documented the result.\n\nAnalyst 02 | Example Organisation 02 | 2025\n• Delivered study 02 and documented the result.\n\nAnalyst 03 | Example Organisation 03 | 2025\n• Delivered study 03 and documented the result.\n\nAnalyst 04 | Example Organisation 04 | 2025\n• Delivered study 04 and documented the result.\n\nAnalyst 05 | Example Organisation 05 | 2025\n• Delivered study 05 and documented the result.\n\nAnalyst 06 | Example Organisation 06 | 2025\n• Delivered study 06 and documented the result.\n\nAnalyst 07 | Example Organisation 07 | 2025\n• Delivered study 07 and documented the result.\n\nAnalyst 08 | Example Organisation 08 | 2025\n• Delivered study 08 and documented the result.\n\nAnalyst 09 | Example Organisation 09 | 2025\n• Delivered study 09 and documented the result.\n\nAnalyst 10 | Example Organisation 10 | 2025\n• Delivered study 10 and documented the result.\n\nAnalyst 11 | Example Organisation 11 | 2025\n• Delivered study 11 and documented the result.\n\nAnalyst 12 | Example Organisation 12 | 2025\n• Delivered study 12 and documented the result.\n\nAnalyst 13 | Example Organisation 13 | 2025\n• Delivered study 13 and documented the result.\n\nAnalyst 14 | Example Organisation 14 | 2025\n• Delivered study 14 and documented the result.\n\nAnalyst 15 | Example Organisation 15 | 2025\n• Delivered study 15 and documented the result.\n\nAnalyst 16 | Example Organisation 16 | 2025\n• Delivered study 16 and documented the result.\n\nAnalyst 17 | Example Organisation 17 | 2025\n• Delivered study 17 and documented the result.\n\nAnalyst 18 | Example Organisation 18 | 2025\n• Delivered study 18 and documented the result.\n\nAnalyst 19 | Example Organisation 19 | 2025\n• Delivered study 19 and documented the result.\n\nAnalyst 20 | Example Organisation 20 | 2025\n• Delivered study 20 and documented the result.\n\nAnalyst 21 | Example Organisation 21 | 2025\n• Delivered study 21 and documented the result.\n\nAnalyst 22 | Example Organisation 22 | 2025\n• Delivered study 22 and documented the result.\n\nAnalyst 23 | Example Organisation 23 | 2025\n• Delivered study 23 and documented the result.\n\nAnalyst 24 | Example Organisation 24 | 2025\n• Delivered study 24 and documented the result.\n\nAnalyst 25 | Example Organisation 25 | 2025\n• Delivered study 25 and documented the result.\n\nAnalyst 26 | Example Organisation 26 | 2025\n• Delivered study 26 and documented the result.\n\nAnalyst 27 | Example Organisation 27 | 2025\n• Delivered study 27 and documented the result.\n\nAnalyst 28 | Example Organisation 28 | 2025\n• Delivered study 28 and documented the result.\n\nAnalyst 29 | Example Organisation 29 | 2025\n• Delivered study 29 and documented the result.\n\nAnalyst 30 | Example Organisation 30 | 2025\n• Delivered study 30 and documented the result.\n\nAnalyst 31 | Example Organisation 31 | 2025\n• Delivered study 31 and documented the result.\n\nAnalyst 32 | Example Organisation 32 | 2025\n• Delivered study 32 and documented the result.\n\nAnalyst 33 | Example Organisation 33 | 2025\n• Delivered study 33 and documented the result.\n\nAnalyst 34 | Example Organisation 34 | 2025\n• Delivered study 34 and documented the result.\n\nAnalyst 35 | Example Organisation 35 | 2025\n• Delivered study 35 and documented the result.\n\nAnalyst 36 | Example Organisation 36 | 2025\n• Delivered study 36 and documented the result.\n\nAnalyst 37 | Example Organisation 37 | 2025\n• Delivered study 37 and documented the result.\n\nAnalyst 38 | Example Organisation 38 | 2025\n• Delivered study 38 and documented the result.\n\nAnalyst 39 | Example Organisation 39 | 2025\n• Delivered study 39 and documented the result.\n\nAnalyst 40 | Example Organisation 40 | 2025\n• Delivered study 40 and documented the result.\n\nAnalyst 41 | Example Organisation 41 | 2025\n• Delivered study 41 and documented the result.\n\nAnalyst 42 | Example Organisation 42 | 2025\n• Delivered study 42 and documented the result.\n\nAnalyst 43 | Example Organisation 43 | 2025\n• Delivered study 43 and documented the result.\n\nAnalyst 44 | Example Organisation 44 | 2025\n• Delivered study 44 and documented the result.\n\nAnalyst 45 | Example Organisation 45 | 2025\n• Delivered study 45 and documented the result.\n\nSkills\nResearch, Excel, Reporting\n",
+    "expected": {
+      "name": "Casey Blake",
+      "counts": {
+        "education": 1,
+        "experience": 40,
+        "skills": 3
+      },
+      "keep": [
+        "Delivered study 01",
+        "Delivered study 40"
+      ]
+    },
+    "note": "40-entry cap is expected only if the user receives an explicit warning."
+  },
+  {
+    "id": "14-multiline",
+    "label": "Wrapped bullet points, multiple qualifications and mixed dates",
+    "text": "Aisha Rahman\nBiomedical engineering student\nLeeds, UK | aisha.rahman@example.com\n\nProfile\nI develop assistive devices with patients and clinicians.\n\nEducation\nUniversity of Surrey\nBEng Biomedical Engineering\n2023–2027 (expected)\n• Predicted first-class honours.\n\nExample Sixth Form\nA Levels: Biology A, Mathematics A, Physics B\n2021–2023\n\nExperience\nClinical Engineering Placement\nFictional Hospital Trust\nSeptember 2025 to August 2026\n• Tested equipment and documented maintenance procedures\n  for an interdisciplinary team of clinicians and technicians.\n• Reduced repeated inspection steps by 12%.\n\nProjects\nGrip Aid\nAn adjustable handle for people with limited hand mobility.\n• Iterated three prototypes with user feedback.\n\nSkills\nCAD, MATLAB, Risk assessment, Technical writing\n\nCertifications\nFirst aid at work, 2025\n",
+    "expected": {
+      "name": "Aisha Rahman",
+      "counts": {
+        "education": 2,
+        "experience": 1,
+        "projects": 1,
+        "skills": 4,
+        "achievements": 1
+      },
+      "keep": [
+        "clinicians and technicians",
+        "12%",
+        "Biology A"
+      ]
+    },
+    "note": ""
+  }
+]

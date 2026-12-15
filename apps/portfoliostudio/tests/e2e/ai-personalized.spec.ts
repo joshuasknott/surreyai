@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./account-test";
 import type { PortfolioDocument } from "../../shared/portfolio";
 
 // Browser contract coverage uses an explicit fake provider response. Provider
@@ -55,7 +55,7 @@ test("a full-page AI prompt receives saved student facts and remains editable", 
   await expect(
     page.getByRole("textbox", { name: "Your name", exact: true }),
   ).toHaveValue("Taylor Chen");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "Choose a design", exact: true }).click();
   await page
     .getByRole("button", { name: "Create from scratch", exact: true })
     .click();
@@ -64,6 +64,7 @@ test("a full-page AI prompt receives saved student facts and remains editable", 
     .fill(
       "Build my whole portfolio from my information, with a clear education section and a minimal design.",
     );
+  await page.getByRole("button", { name: "Choose AI provider", exact: true }).click();
   await page
     .getByRole("button", { name: "Open my editor", exact: true })
     .click();
@@ -135,7 +136,8 @@ test("an AI response cannot overwrite edits made while it was running", async ({
   await page
     .getByRole("textbox", { name: "Your name", exact: true })
     .fill("Taylor Chen");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "Choose a design", exact: true }).click();
+  await page.getByRole("button", { name: "Choose AI provider", exact: true }).click();
   await page
     .getByRole("button", { name: "Open my editor", exact: true })
     .click();

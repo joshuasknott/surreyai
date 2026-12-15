@@ -34,6 +34,50 @@
   display: grid;
   gap: 7px;
 }
+.student-details-fields textarea {
+  field-sizing: content;
+  min-height: 6rem;
+}
+.student-photo {
+  display: flex;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.student-photo-preview {
+  width: 80px;
+  height: 80px;
+  flex: 0 0 auto;
+  border: 1px solid #e5e2dc;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.student-photo-controls {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.student-photo-controls .help-text {
+  margin: 8px 0;
+}
+.student-photo input[type="file"] {
+  min-width: 0;
+  max-width: 100%;
+  font-size: 12px;
+}
+.student-photo input::file-selector-button {
+  margin-right: 8px;
+  padding: 6px 10px;
+  border: 1px solid #deddd9;
+  border-radius: 4px;
+  background: #fafaf8;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.student-photo-error {
+  color: #b42d24;
+  font-size: 12px;
+}
 .student-extra {
   border-top: 1px solid #e5e2dc;
   padding-top: 14px;
@@ -44,14 +88,15 @@
   font-size: 12px;
 }
 .student-extra summary span {
-  float: right;
-  color: #9a9388;
+  margin-left: 12px;
+  color: #74736e;
   font-size: 11px;
 }
 .student-extra[open] summary {
   margin-bottom: 14px;
 }
 .student-details input,
+.student-details select,
 .student-details textarea {
   width: 100%;
 }
@@ -93,6 +138,15 @@
   width: 36px;
   height: 36px;
   margin-bottom: 1px;
+}
+.student-skill-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+}
+.student-skill-row .student-remove {
+  margin-top: 0;
 }
 .student-category + .student-category {
   border-top: 0;

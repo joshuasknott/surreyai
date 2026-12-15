@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, DownloadSimple } from "@phosphor-icons/react";
 import { Brand, Notice } from "../components/ui";
+import { GoogleSignIn } from "../components/GoogleSignIn";
 import {
   api,
+  ApiError,
   authApi,
   getDrafts,
   message,
@@ -29,6 +31,16 @@ export function Auth() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [busy, setBusy] = useState(false);
+  const [googleLinking, setGoogleLinking] = useState(false);
+  const [retryIn, setRetryIn] = useState(0);
+  useEffect(() => {
+    if (!retryIn) return;
+    const timer = window.setTimeout(
+      () => setRetryIn((value) => Math.max(0, value - 1)),
+      1000,
+    );
+    return () => window.clearTimeout(timer);
+  }, [retryIn]);
   const finish = async () => {
     const draftId = params.get("draft");
     const draft = draftId ? getDrafts().find((p) => p.id === draftId) : null;
@@ -51,6 +63,7 @@ export function Auth() {
   };
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (busy || retryIn) return;
     setBusy(true);
     setError("");
     setSuccess("");
@@ -73,7 +86,13 @@ export function Auth() {
         await finish();
       }
     } catch (e) {
-      setError(message(e));
+      setError(
+        e instanceof ApiError && e.code === "email_in_use"
+          ? "An account already exists for this email. Choose ‘Already have an account? Sign in’ below. Your draft is still on this device."
+          : message(e),
+      );
+      if (e instanceof ApiError && e.status === 429)
+        setRetryIn(Math.min(60, e.retryAfter || 60));
     } finally {
       setBusy(false);
     }
@@ -99,7 +118,6 @@ export function Auth() {
         <Link to="/">Back to home</Link>
       </header>
       <main className="auth-page">
-        <span className="eyebrow">YOUR OWN LITTLE CORNER OF THE INTERNET</span>
         <h1>
           {recovery
             ? "Keep this somewhere safe."
@@ -109,15 +127,26 @@ export function Auth() {
                 ? "Make yourself at home."
                 : "Welcome back."}
         </h1>
-        <p>
-          {recovery
-            ? "Your recovery code lets you reset a forgotten password. We only show it once."
-            : reset
-              ? "Use the recovery code you saved when you joined."
-              : "Save your progress. Share what you’re proud of."}
-        </p>
+        {(recovery || reset) && (
+          <p>
+            {recovery
+              ? "Your recovery code lets you reset a forgotten password. We only show it once. Save it privately: password recovery does not use an email link."
+              : "Use the recovery code you saved when you joined."}
+          </p>
+        )}
         {error && <Notice>{error}</Notice>}
         {success && <Notice success>{success}</Notice>}
+        {!reset && !recovery && (
+          <GoogleSignIn
+            disabled={busy || retryIn > 0}
+            onBusyChange={setBusy}
+            onLinkChange={setGoogleLinking}
+            onSuccess={async (user) => {
+              setUser(user);
+              await finish();
+            }}
+          />
+        )}
         {recovery ? (
           <div className="form-stack">
             <code className="recovery-code">{recovery}</code>
@@ -139,7 +168,7 @@ export function Auth() {
             </button>
           </div>
         ) : (
-          <form className="form-stack" onSubmit={submit}>
+          <form className="form-stack" onSubmit={submit} hidden={googleLinking}>
             {signup && !reset && (
               <label>
                 Your name
@@ -179,7 +208,7 @@ export function Auth() {
               <input
                 type="password"
                 required
-                minLength={signup || reset ? 12 : undefined}
+                minLength={signup || reset ? 8 : undefined}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete={
@@ -189,18 +218,24 @@ export function Auth() {
               />
               {(signup || reset) && (
                 <small>
-                  At least 12 characters. A few memorable words work well.
+                  At least 8 characters. A few memorable words work well.
                 </small>
               )}
             </label>
-            <button className="button primary" disabled={busy} type="submit">
-              {busy
-                ? "One moment…"
-                : reset
-                  ? "Reset password"
-                  : signup
-                    ? "Create account"
-                    : "Sign in"}
+            <button
+              className="button primary"
+              disabled={busy || retryIn > 0}
+              type="submit"
+            >
+              {retryIn > 0
+                ? `Try again in ${retryIn}s`
+                : busy
+                  ? "One moment…"
+                  : reset
+                    ? "Reset password"
+                    : signup
+                      ? "Create account"
+                      : "Sign in"}
               <ArrowRight />
             </button>
             {!reset && (

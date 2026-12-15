@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { PortfolioDocument } from "../shared/portfolio";
 import { publicPortfolioDocument } from "../shared/public-portfolio";
 import { PortfolioRenderer } from "../src/portfolio/PortfolioRenderer";
-import portfolioCss from "../src/portfolio/portfolio.css?raw";
+import portfolioCss from "../src/portfolio/styles";
 export { publicPortfolioDocument } from "../shared/public-portfolio";
 
 const escapeHtml = (value: unknown): string =>
@@ -26,7 +26,10 @@ export function renderPublicPortfolio(
 ): string {
   const publicDocument = publicPortfolioDocument(document);
   const markup = renderToStaticMarkup(
-    createElement(PortfolioRenderer, { document: publicDocument, preview: true }),
+    createElement(PortfolioRenderer, {
+      document: publicDocument,
+      preview: true,
+    }),
   );
   const title = publicDocument.seo.title || publicDocument.name;
   const description =

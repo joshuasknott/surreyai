@@ -9,9 +9,13 @@ import { studentCategories } from "../../shared/student";
 
 export class ApiError extends Error {
   status: number;
-  constructor(message: string, status: number) {
+  code: string;
+  retryAfter: number;
+  constructor(message: string, status: number, code = "", retryAfter = 0) {
     super(message);
     this.status = status;
+    this.code = code;
+    this.retryAfter = retryAfter;
   }
 }
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -21,26 +25,65 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     ?.split("=")
     .slice(1)
     .join("=");
-  const response = await fetch(`/api${path}`, {
-    ...init,
-    credentials: "same-origin",
-    headers: {
-      ...(init.body ? { "Content-Type": "application/json" } : {}),
-      ...(csrf ? { "X-Portfolio-CSRF": decodeURIComponent(csrf) } : {}),
-      ...init.headers,
-    },
+  const timeout = AbortSignal.timeout(
+    path.startsWith("/ai/") ? 105_000 : 30_000,
+  );
+  let response: Response;
+  try {
+    response = await fetch(`/api${path}`, {
+      ...init,
+      credentials: "same-origin",
+      signal: init.signal ? AbortSignal.any([init.signal, timeout]) : timeout,
+      headers: {
+        ...(init.body ? { "Content-Type": "application/json" } : {}),
+        ...(csrf ? { "X-Portfolio-CSRF": decodeURIComponent(csrf) } : {}),
+        ...init.headers,
+      },
+    });
+  } catch {
+    throw new ApiError(
+      "The connection was interrupted. Keep this tab open and try again when you're online.",
+      0,
+      "connection_failed",
+    );
+  }
+  const data = await response.json().catch(() => {
+    throw new ApiError(
+      "The server could not confirm this request. Please try again.",
+      response.ok ? 502 : response.status,
+      "invalid_response",
+    );
   });
-  const data = await response.json().catch(() => ({
-    error: "The server could not complete this request. Please try again.",
-  }));
   if (!response.ok)
     throw new ApiError(
       typeof data.error === "string"
         ? data.error
         : data.error?.message || "Something went wrong. Please try again.",
       response.status,
+      data.code || "",
+      Math.max(0, Number(response.headers.get("Retry-After")) || 0),
     );
   return data as T;
+}
+// Only revision-checked, server-idempotent mutations may be retried. Never
+// automatically repeat account creation, AI generation, or image uploads.
+async function retryRevisionMutation<T>(
+  path: string,
+  init: RequestInit,
+): Promise<T> {
+  try {
+    return await api<T>(path, init);
+  } catch (error) {
+    if (
+      !(error instanceof ApiError) ||
+      ![0, 500, 502, 503, 504].includes(error.status)
+    )
+      throw error;
+    await new Promise((resolve) =>
+      setTimeout(resolve, 750 + Math.random() * 750),
+    );
+    return api<T>(path, init);
+  }
 }
 export const authApi = {
   session: () => api<{ user: User | null }>("/auth/session"),
@@ -149,7 +192,7 @@ export const projectsApi = {
     }
   },
   update: (project: Project) =>
-    api<{ project: Project }>(`/projects/${project.id}`, {
+    retryRevisionMutation<{ project: Project }>(`/projects/${project.id}`, {
       method: "PATCH",
       body: JSON.stringify({
         name: project.document.name,
@@ -168,10 +211,13 @@ export const projectsApi = {
       body: JSON.stringify({ expectedRevision }),
     }),
   publish: (id: string, slug: string | undefined, expectedRevision: number) =>
-    api<{ project: Project; publicUrl: string }>(`/projects/${id}/publish`, {
-      method: "POST",
-      body: JSON.stringify({ slug, expectedRevision }),
-    }),
+    retryRevisionMutation<{ project: Project; publicUrl: string }>(
+      `/projects/${id}/publish`,
+      {
+        method: "POST",
+        body: JSON.stringify({ slug, expectedRevision }),
+      },
+    ),
   unpublish: (id: string, expectedRevision: number) =>
     api<{ project: Project }>(`/projects/${id}/unpublish`, {
       method: "POST",

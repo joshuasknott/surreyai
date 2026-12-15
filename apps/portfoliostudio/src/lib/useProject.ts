@@ -33,7 +33,6 @@ export function useProject(id: string) {
             );
             if (
               stored &&
-              stored.updatedAt > p.updatedAt &&
               JSON.stringify(stored.document) !== JSON.stringify(p.document)
             ) {
               const parsed = portfolioSchema.safeParse(stored.document);
@@ -90,12 +89,28 @@ export function useProject(id: string) {
   );
   const save = useCallback(async (): Promise<Project | null> => {
     if (saving.current) {
-      await saving.current;
+      const result = await saving.current;
+      if (!result) return null;
       if (dirty.current) return save();
       return current.current;
     }
     const p = current.current;
-    if (!p || !dirty.current || id.startsWith("local_")) return p;
+    if (!p || !dirty.current) return p;
+    if (id.startsWith("local_")) {
+      try {
+        saveDraft(p);
+        dirty.current = false;
+        setError("");
+        setStatus("Saved on this device");
+        return p;
+      } catch {
+        setStatus("Save needs attention");
+        setError(
+          "This device could not save your draft. Keep this tab open and free some browser storage before leaving.",
+        );
+        return null;
+      }
+    }
     const valid = portfolioSchema.safeParse(p.document);
     if (!valid.success) {
       setError(
@@ -115,7 +130,16 @@ export function useProject(id: string) {
         setProject(next);
         dirty.current = changed;
         setStatus(changed ? "Unsaved changes" : "All changes saved");
-        if (!changed) localStorage.removeItem(`portfolio-studio:backup:${id}`);
+        setError("");
+        // Optional recovery storage must not turn a confirmed cloud save into
+        // a failure (private browsing and full storage can reject removal).
+        if (!changed) {
+          try {
+            localStorage.removeItem(`portfolio-studio:backup:${id}`);
+          } catch {
+            /* cloud save is confirmed */
+          }
+        }
         return next;
       })
       .catch((e) => {
@@ -127,7 +151,10 @@ export function useProject(id: string) {
         saving.current = null;
       });
     saving.current = task;
-    return task;
+    const result = await task;
+    // Navigation waits for edits made while the previous request was in flight.
+    if (result && dirty.current) return save();
+    return result;
   }, [id]);
   useEffect(() => {
     if (!project || id.startsWith("local_")) return;
@@ -136,6 +163,13 @@ export function useProject(id: string) {
     }, 8000);
     return () => clearTimeout(timer);
   }, [project?.document, id, save]);
+  useEffect(() => {
+    const resume = () => {
+      if (dirty.current) void save();
+    };
+    window.addEventListener("online", resume);
+    return () => window.removeEventListener("online", resume);
+  }, [save]);
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
       if (dirty.current) {
@@ -166,8 +200,14 @@ export function useProject(id: string) {
     }
   };
   const discardBackup = () => {
-    localStorage.removeItem(`portfolio-studio:backup:${id}`);
-    setBackup(null);
+    try {
+      localStorage.removeItem(`portfolio-studio:backup:${id}`);
+      setBackup(null);
+    } catch {
+      setError(
+        "This browser could not remove the recovery copy. Your account's saved version is unchanged.",
+      );
+    }
   };
   return {
     project,

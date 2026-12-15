@@ -1,3 +1,4 @@
+import { withVisitor } from "../../../lib/server/ai/visitor";
 import type { APIRoute } from "astro";
 import { createConvexClient } from "@surreysocieties/admin";
 import { api } from "../../../../../../convex/_generated/api.js";
@@ -57,7 +58,7 @@ const AGENT_EXECUTION_SCHEMA: GeminiResponseSchema = {
 
 const AGENTS: AgentName[] = ["planner", "researcher", "builder", "reviewer"];
 
-export const POST: APIRoute = async ({ request, url, clientAddress }) => {
+export const POST: APIRoute = withVisitor(async ({ request, url, clientAddress }) => {
   const parsed = await parseTaskRequest(request);
   if ("response" in parsed) return parsed.response;
 
@@ -137,7 +138,7 @@ export const POST: APIRoute = async ({ request, url, clientAddress }) => {
   });
 
   return new Response(readable, { headers: STREAM_HEADERS });
-};
+});
 
 async function parseTaskRequest(
   request: Request
@@ -433,10 +434,7 @@ async function refundBuilderRun(key: string): Promise<void> {
 }
 
 function getAgentBuildsServerSecret(): string | null {
-  const metaValue = (import.meta.env as Record<string, string | undefined>)[
-    AGENT_BUILDS_SERVER_SECRET_ENV
-  ];
-  return metaValue?.trim() || process.env[AGENT_BUILDS_SERVER_SECRET_ENV]?.trim() || null;
+  return process.env[AGENT_BUILDS_SERVER_SECRET_ENV]?.trim() || null;
 }
 
 function normalizeAgent(value: unknown, codeOutput: boolean): AgentExecution | null {

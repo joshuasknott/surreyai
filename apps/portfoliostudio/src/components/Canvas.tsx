@@ -4,11 +4,23 @@ import {
   PortfolioRenderer,
   type PortfolioRendererProps,
 } from "../portfolio/PortfolioRenderer";
-import portfolioCss from "../portfolio/portfolio.css?raw";
+import portfolioCss from "../portfolio/styles";
+import { CanvasSelection, type CanvasSelectionProps } from "./CanvasSelection";
+import controlCss from "./canvas-controls.css?raw";
 export function Canvas({
   width,
+  onPlacement,
+  onRemove,
+  onUndo,
+  onRedo,
+  onClear,
   ...props
-}: PortfolioRendererProps & { width: number }) {
+}: PortfolioRendererProps & { width: number } & Partial<
+    Pick<
+      CanvasSelectionProps,
+      "onPlacement" | "onRemove" | "onUndo" | "onRedo" | "onClear"
+    >
+  >) {
   const frame = useRef<HTMLIFrameElement>(null);
   const outer = useRef<HTMLDivElement>(null);
   const [body, setBody] = useState<HTMLElement | null>(null);
@@ -54,6 +66,22 @@ export function Canvas({
             <>
               <style>{portfolioCss}</style>
               <PortfolioRenderer {...props} />
+              {props.editable && onPlacement && onRemove && (
+                <>
+                  <style>{controlCss}</style>
+                  <CanvasSelection
+                    host={body.ownerDocument}
+                    document={props.document}
+                    selected={props.selected || null}
+                    width={width}
+                    onPlacement={onPlacement}
+                    onRemove={onRemove}
+                    onUndo={onUndo}
+                    onRedo={onRedo}
+                    onClear={onClear}
+                  />
+                </>
+              )}
             </>,
             body,
           )}

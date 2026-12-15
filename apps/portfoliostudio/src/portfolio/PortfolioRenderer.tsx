@@ -1,6 +1,5 @@
 import type {
   CSSProperties,
-  FocusEvent,
   MouseEvent,
   PointerEvent as ReactPointerEvent,
 } from "react";
@@ -11,6 +10,12 @@ import type {
   SelectedElement,
 } from "../../shared/portfolio";
 import "./portfolio.css";
+import { publicPortfolioDocument } from "../../shared/public-portfolio";
+import { TextField } from "./PortfolioText";
+import { StudioPortfolio } from "./StudioPortfolio";
+import { getStudioDesign } from "../data/studio-designs";
+import { distinctIntroduction } from "../../shared/student";
+import { canvasStyles } from "../../shared/canvas";
 
 export interface PortfolioRendererProps {
   document: PortfolioDocument;
@@ -89,73 +94,6 @@ const navigationLabel = (section: PortfolioSection) => {
   return label.length > 14 ? `${label.slice(0, 13).trimEnd()}…` : label;
 };
 
-function TextField({
-  sectionId,
-  field,
-  value,
-  className = "",
-  editable,
-  selected,
-  onSelect,
-  onEdit,
-  itemId,
-  itemField,
-  as = "span",
-}: {
-  sectionId: string;
-  field: SelectedElement["field"];
-  value: string;
-  className?: string;
-  editable: boolean;
-  selected?: SelectedElement | null;
-  onSelect?: PortfolioRendererProps["onSelect"];
-  onEdit?: PortfolioRendererProps["onEdit"];
-  itemId?: string;
-  itemField?: SelectedElement["itemField"];
-  as?: "span" | "p" | "h1" | "h2" | "h3" | "div";
-}) {
-  const picked = selection(sectionId, field, itemId, itemField);
-  const active =
-    selected?.sectionId === sectionId &&
-    selected.field === field &&
-    selected.itemId === itemId &&
-    selected.itemField === itemField;
-  const Component = as;
-  const blur = (event: FocusEvent<HTMLElement>) => {
-    const next = event.currentTarget.textContent || "";
-    if (next !== value) onEdit?.(picked, next);
-  };
-  return (
-    <Component
-      className={"pf-editable " + className + (active ? " is-selected" : "")}
-      data-section-id={sectionId}
-      data-field={field}
-      data-item-id={itemId}
-      data-item-field={itemField}
-      contentEditable={editable}
-      suppressContentEditableWarning
-      onPaste={
-        editable
-          ? (event) => {
-              event.preventDefault();
-              event.currentTarget.textContent =
-                event.clipboardData.getData("text/plain");
-            }
-          : undefined
-      }
-      onClick={(event) => {
-        event.stopPropagation();
-        onSelect?.(picked);
-      }}
-      onBlur={editable ? blur : undefined}
-      data-placeholder={editable && !value ? "Click to add text" : undefined}
-      tabIndex={editable ? 0 : undefined}
-    >
-      {value}
-    </Component>
-  );
-}
-
 function preventLink(event: MouseEvent<HTMLAnchorElement>) {
   event.preventDefault();
 }
@@ -207,6 +145,10 @@ function ItemCard({
           <img
             src={item.image}
             alt={mediaAlt(item)}
+            data-section-id={section.id}
+            data-field="item"
+            data-item-id={item.id}
+            data-item-field="image"
             loading="lazy"
             onClick={(event) => {
               event.stopPropagation();
@@ -403,20 +345,31 @@ function Items({
   onSelect?: PortfolioRendererProps["onSelect"];
   onEdit?: PortfolioRendererProps["onEdit"];
 }) {
+  const limit =
+    !editable && section.initialItemCount
+      ? section.initialItemCount
+      : section.items.length;
+  const card = (item: PortfolioItem) => (
+    <ItemCard
+      key={item.id}
+      section={section}
+      item={item}
+      editable={editable}
+      selected={selected}
+      onSelect={onSelect}
+      onEdit={onEdit}
+    />
+  );
   return (
-    <div className="pf-items">
-      {section.items.map((item) => (
-        <ItemCard
-          key={item.id}
-          section={section}
-          item={item}
-          editable={editable}
-          selected={selected}
-          onSelect={onSelect}
-          onEdit={onEdit}
-        />
-      ))}
-    </div>
+    <>
+      <div className="pf-items">{section.items.slice(0, limit).map(card)}</div>
+      {section.items.length > limit && (
+        <details className="pf-more-items">
+          <summary>Show {section.items.length - limit} more entries</summary>
+          <div className="pf-items">{section.items.slice(limit).map(card)}</div>
+        </details>
+      )}
+    </>
   );
 }
 
@@ -579,7 +532,18 @@ function SectionContent({
   );
 }
 
-export function PortfolioRenderer({
+export function PortfolioRenderer(props: PortfolioRendererProps) {
+  const safeDocument = props.editable
+    ? props.document
+    : publicPortfolioDocument(props.document);
+  return (
+    <>
+      <PortfolioContent {...props} document={safeDocument} />
+      <style>{canvasStyles(safeDocument)}</style>
+    </>
+  );
+}
+function PortfolioContent({
   document,
   editable = false,
   selected = null,
@@ -588,8 +552,45 @@ export function PortfolioRenderer({
   onResize,
   preview = false,
 }: PortfolioRendererProps) {
-  const visibleSections = document.sections.filter(
-    (section) => section.visible,
+  if (!editable) document = publicPortfolioDocument(document);
+  const studioDesign = getStudioDesign(document.templateId);
+  if (studioDesign)
+    return (
+      <StudioPortfolio
+        document={document}
+        design={studioDesign}
+        editable={editable}
+        selected={selected}
+        onSelect={onSelect}
+        onEdit={onEdit}
+        onResize={onResize}
+        preview={preview}
+      />
+    );
+  const visibleSections = document.sections
+    .filter((section) => section.visible)
+    .map((section) =>
+      section.type === "hero"
+        ? {
+            ...section,
+            body: distinctIntroduction(
+              section.title,
+              distinctIntroduction(section.subtitle, section.body),
+            ),
+          }
+        : section,
+    );
+  const heroNamesPerson = visibleSections.some(
+    (section) =>
+      section.type === "hero" &&
+      [section.title, section.subtitle].some(
+        (value) =>
+          value
+            .trim()
+            .replace(/[.!?]+$/, "")
+            .toLocaleLowerCase() ===
+          document.profile.name.trim().toLocaleLowerCase(),
+      ),
   );
   const navigationSections = visibleSections.filter(
     (section) => section.type !== "hero",
@@ -619,27 +620,33 @@ export function PortfolioRenderer({
       style={vars}
       data-template={document.templateId}
     >
-      <header className={"pf-site-nav pf-nav-" + document.theme.navigation}>
-        <a
-          className="pf-site-mark"
-          href={editable ? undefined : "#top"}
-          onClick={editable ? preventLink : undefined}
-          aria-label="Back to top"
-        >
-          {document.profile.name || document.name}
-        </a>
-        <nav aria-label="Portfolio navigation">
-          {navigationSections.map((section) => (
-            <a
-              key={section.id}
-              href={editable ? undefined : "#" + sectionAnchor(section.id)}
-              onClick={editable ? preventLink : undefined}
-            >
-              {navigationLabel(section)}
-            </a>
-          ))}
-        </nav>
-      </header>
+      {document.theme.showHeader !== false && (
+        <header className={"pf-site-nav pf-nav-" + document.theme.navigation}>
+          <a
+            className="pf-site-mark"
+            href={editable ? undefined : "#top"}
+            onClick={editable ? preventLink : undefined}
+            aria-label="Back to top"
+          >
+            {heroNamesPerson
+              ? "Portfolio"
+              : document.profile.name || document.name}
+          </a>
+          {document.theme.showSectionLinks !== false && (
+            <nav aria-label="Portfolio navigation">
+              {navigationSections.map((section) => (
+                <a
+                  key={section.id}
+                  href={editable ? undefined : "#" + sectionAnchor(section.id)}
+                  onClick={editable ? preventLink : undefined}
+                >
+                  {navigationLabel(section)}
+                </a>
+              ))}
+            </nav>
+          )}
+        </header>
+      )}
       <div className="pf-site-content" id="top">
         {visibleSections.map((section) => (
           <section
@@ -661,6 +668,7 @@ export function PortfolioRenderer({
                 : "")
             }
             data-section-id={section.id}
+            data-source-category={section.sourceCategory}
             data-field="section"
             style={
               {
@@ -694,7 +702,6 @@ export function PortfolioRenderer({
         ))}
       </div>
       <footer className="pf-site-footer">
-        <span>{document.profile.name}</span>
         <span>{document.profile.location}</span>
         {document.profile.email && (
           <a

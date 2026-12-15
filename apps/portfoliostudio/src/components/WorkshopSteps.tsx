@@ -4,6 +4,7 @@ import "./workshop.css";
 const steps = [
   { id: "details", label: "Add details" },
   { id: "design", label: "Choose design" },
+  { id: "provider", label: "AI provider" },
   { id: "personalise", label: "Personalise" },
   { id: "publish", label: "Publish" },
 ] as const;

@@ -1,4 +1,4 @@
-import { test, expect, type Page, type TestInfo } from "@playwright/test";
+import { test, expect, type Page, type TestInfo } from "./account-test";
 import { writeFile } from "node:fs/promises";
 
 async function completeManualOnboarding(page: Page, name = "Jordan Lee") {
@@ -8,41 +8,49 @@ async function completeManualOnboarding(page: Page, name = "Jordan Lee") {
     .click();
   await page.locator('input[placeholder*="Amina Patel"]').fill(name);
   await page
-    .locator('input[placeholder*="Computer science"]')
+    .getByRole("textbox", { name: "Headline", exact: true })
     .fill("Software engineering student");
   await page
-    .locator("textarea")
+    .getByRole("textbox", { name: "About you optional", exact: true })
     .fill("I build clear tools for people who are learning.");
-  await expect(page.locator(".workshop-steps")).toContainText("Add details");
-  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(
+    page.locator('.review-progress [aria-current="step"]'),
+  ).toHaveText("Details");
+  await page.getByRole("button", { name: "Choose a design" }).click();
   await expect(page.getByText("Choose a starting point.")).toBeVisible();
   await expect(page.getByText("Choose your AI.")).toHaveCount(0);
-  await expect(page.locator(".workshop-steps")).toContainText("Choose design");
+  await expect(
+    page.locator('.review-progress [aria-current="step"]'),
+  ).toHaveText("Design");
   await expect(
     page.getByText(
-      "Pick one of ten designs, or describe a blank canvas for AI to shape.",
+      "Preview twelve designs with your CV, or start with a blank canvas.",
     ),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Choose Cobalt" }).click();
+  await page.getByRole("button", { name: "Choose Broadsheet", exact: true }).click();
+  await page.getByRole("button", { name: "Choose AI provider", exact: true }).click();
   await page.getByRole("button", { name: "Open my editor" }).click();
   await expect(page.locator(".workshop-steps")).toContainText("Personalise");
   const canvas = page.frameLocator('iframe[title="Editable portfolio canvas"]');
   await expect(
-    canvas.getByRole("heading", { name: "Software engineering student" }),
+    canvas.getByRole("heading", { name, exact: true }),
   ).toBeVisible();
   return { canvas, id: page.url().split("/").pop()! };
 }
 
-test("landing page exposes all ten designs and remains usable on mobile", async ({
+test("landing page exposes all twelve designs and remains usable on mobile", async ({
   page,
 }, testInfo) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: /Your work deserves/ }),
+    page.getByRole("heading", { name: /A portfolio that feels like you/ }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Explore designs" }).click();
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Explore designs" })
+    .click();
   await expect(page).toHaveURL(/\/designs$/);
-  await expect(page.locator(".design-card")).toHaveCount(10);
+  await expect(page.locator(".design-card")).toHaveCount(12);
   await expect(page.getByText("Create from scratch")).toBeVisible();
   await page.screenshot({
     path: testInfo.outputPath("designs-desktop.png"),
@@ -50,7 +58,7 @@ test("landing page exposes all ten designs and remains usable on mobile", async 
   });
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.locator(".design-card")).toHaveCount(10);
+  await expect(page.locator(".design-card")).toHaveCount(12);
   await page.screenshot({
     path: testInfo.outputPath("designs-mobile.png"),
     fullPage: true,
@@ -66,12 +74,12 @@ test("onboarding supports manual details and CV text review", async ({
     .click();
   await page.locator('input[placeholder*="Amina Patel"]').fill("Jordan Lee");
   await page
-    .locator('input[placeholder*="Computer science"]')
+    .getByRole("textbox", { name: "Headline", exact: true })
     .fill("Software engineering student");
   await page
-    .locator("textarea")
+    .getByRole("textbox", { name: "About you optional", exact: true })
     .fill("I build clear tools for people who are learning.");
-  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Choose a design" }).click();
   await expect(page.getByText("Choose a starting point.")).toBeVisible();
   await expect(page.getByText("Choose your AI.")).toHaveCount(0);
 
@@ -92,7 +100,7 @@ test("onboarding supports manual details and CV text review", async ({
   );
 });
 
-test("guest scratch brief reaches the editor without an automatic AI request", async ({
+test("signed-in scratch brief reaches the editor without an automatic AI request", async ({
   page,
 }) => {
   let aiRequests = 0;
@@ -107,19 +115,20 @@ test("guest scratch brief reaches the editor without an automatic AI request", a
     .click();
   await page.locator('input[placeholder*="Amina Patel"]').fill("Scratch QA");
   await page
-    .locator('input[placeholder*="Computer science"]')
+    .getByRole("textbox", { name: "Headline", exact: true })
     .fill("Landscape architecture student");
-  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Choose a design" }).click();
   await expect(page.getByText("Choose a starting point.")).toBeVisible();
   await page.getByRole("button", { name: "Create from scratch" }).click();
   await page.locator('textarea[placeholder*="clean, editorial"]').fill(prompt);
+  await page.getByRole("button", { name: "Choose AI provider", exact: true }).click();
   await page.getByRole("button", { name: "Open my editor" }).click();
   await expect(
     page.locator('textarea[aria-label="Ask AI to change your portfolio"]'),
   ).toHaveValue(prompt);
   await expect(
-    page.getByText("Create a free Studio account to use AI."),
-  ).toBeVisible();
+    page.getByRole("button", { name: "Send AI request", exact: true }),
+  ).toBeEnabled();
   expect(aiRequests).toBe(0);
   const brief = await page.evaluate(() => {
     const key = Object.keys(sessionStorage).find((entry) =>
@@ -135,7 +144,7 @@ test("editor supports direct edits, style changes, sections and undo", async ({
 }) => {
   const { canvas } = await completeManualOnboarding(page);
   const title = canvas.getByRole("heading", {
-    name: "Software engineering student",
+    name: "Jordan Lee",
   });
   await title.click();
   await title.fill("Creative engineer");
@@ -152,7 +161,7 @@ test("editor supports direct edits, style changes, sections and undo", async ({
   await page.getByRole("button", { name: "Sections" }).click();
   const rows = page.locator(".section-row");
   const initialSectionCount = await rows.count();
-  expect(initialSectionCount).toBeGreaterThanOrEqual(4);
+  expect(initialSectionCount).toBeGreaterThanOrEqual(1);
   await page
     .locator("aside")
     .getByRole("button", { name: "Add a section" })

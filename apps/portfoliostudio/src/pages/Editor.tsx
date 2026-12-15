@@ -50,6 +50,17 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Canvas } from "../components/Canvas";
+import { ElementInspector } from "../components/ElementInspector";
+import {
+  editElement,
+  removeElement,
+  placeElement,
+  elementPlacement,
+  placementAtWidth,
+  type CanvasDevice,
+} from "../../shared/canvas";
+import type { ElementPlacement } from "../../shared/portfolio";
+import "./canvas-editor.css";
 import {
   PortfolioDesignDialog,
   PortfolioInformationDialog,
@@ -222,7 +233,9 @@ export function Editor() {
   } = state;
   const [tab, setTab] = useState<"chat" | "design" | "sections">("chat");
   const [selected, setSelected] = useState<SelectedElement | null>(null);
-  const [width, setWidth] = useState(1140);
+  const [width, setWidth] = useState(() =>
+    window.innerWidth <= 760 ? 390 : 1140,
+  );
   const [preview, setPreview] = useState(params.get("preview") === "1");
   const [sidebar, setSidebar] = useState(() => window.innerWidth > 760);
   const [showGuide, setShowGuide] = useState(() => {
@@ -266,6 +279,7 @@ export function Editor() {
   const proposalBase = useRef("");
   const input = useRef<HTMLTextAreaElement>(null);
   const imageInput = useRef<HTMLInputElement>(null);
+  const canvasImageInput = useRef<HTMLInputElement>(null);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, {
@@ -309,7 +323,11 @@ export function Editor() {
     if (!user) return;
     api<{ settings: { mode: string; provider: string | null } }>("/ai/settings")
       .then(({ settings }) => {
-        if (settings.provider && settings.mode === project?.aiMode) {
+        if (
+          settings.provider &&
+          settings.mode === "key" &&
+          settings.mode === project?.aiMode
+        ) {
           let model = "";
           try {
             model =
@@ -336,7 +354,13 @@ export function Editor() {
     });
   };
   const updateStyle = (update: Partial<PortfolioSection["style"]>) => {
-    if (section) updateSection({ style: { ...section.style, ...update } });
+    if (section)
+      updateSection({
+        style: { ...section.style, ...update },
+        ...(update.columns !== undefined && section.layout === "editorial"
+          ? { layout: "grid" }
+          : {}),
+      });
   };
   const changeTheme = (update: Partial<PortfolioTheme>) => {
     if (!document) return;
@@ -354,20 +378,62 @@ export function Editor() {
   };
   const directEdit = (target: SelectedElement, value: string) => {
     if (!document) return;
-    const next = structuredClone(document);
-    const sec = next.sections.find((s) => s.id === target.sectionId);
-    if (!sec) return;
-    if (target.itemId && target.itemField) {
-      const item = sec.items.find((i) => i.id === target.itemId);
-      if (item) item[target.itemField] = value;
-    } else if (
-      target.field === "title" ||
-      target.field === "subtitle" ||
-      target.field === "body" ||
-      target.field === "image"
-    )
-      sec[target.field] = value;
-    change(next);
+    change(editElement(document, target, value));
+    if (!value.trim()) setSelected(null);
+  };
+  const changePlacement = (
+    target: SelectedElement,
+    placement: ElementPlacement | null,
+    device: CanvasDevice,
+  ) => {
+    const current = latestDocument.current;
+    if (current)
+      change(
+        placeElement(
+          current,
+          target,
+          device,
+          placement
+            ? {
+                ...placementAtWidth(
+                  elementPlacement(current, target, device),
+                  width,
+                ),
+                ...placement,
+                viewport: width,
+              }
+            : null,
+        ),
+      );
+  };
+  const deleteSelection = (target: SelectedElement) => {
+    const current = latestDocument.current;
+    if (current) change(removeElement(current, target));
+    setSelected(null);
+  };
+  const addCanvasElement = (image?: string) => {
+    const current = latestDocument.current;
+    if (!current || current.sections.length >= 30) return;
+    const added = sectionSchema.parse({
+      id: newId("element"),
+      type: "text",
+      title: "",
+      body: image ? "" : "Your text",
+      image: image || "",
+      imageAlt: "",
+      layout: "full",
+      style: { paddingTop: 24, paddingBottom: 24 },
+    });
+    const sections = [...current.sections];
+    let index = selected
+      ? sections.findIndex((section) => section.id === selected.sectionId)
+      : sections.length - 1;
+    if (sections[index]?.type === "contact") index--;
+    sections.splice(index + 1, 0, added);
+    change({ ...current, sections });
+    setSelected({ sectionId: added.id, field: image ? "image" : "body" });
+    setTab("design");
+    setSidebar(true);
   };
   const moveSection = (event: DragEndEvent) => {
     if (!document || !event.over || event.active.id === event.over.id) return;
@@ -481,7 +547,7 @@ export function Editor() {
           >
             <ArrowLeft />
           </button>
-          <img src="/brand/ai-monogram.png" alt="Surrey AI Society" />
+          <img src="/brand/ai-monogram-transparent.png" alt="Surrey AI Society" />
           <input
             aria-label="Portfolio name"
             value={document.name}
@@ -573,8 +639,9 @@ export function Editor() {
       {!preview && showGuide && (
         <div className="workshop-help">
           <p>
-            <strong>Make it yours.</strong> Click text to edit it, or ask AI for
-            a hand. Check the mobile preview, then publish when you’re ready.
+            <strong>Make it yours.</strong> Click text to edit. Use the move and
+            resize handles to arrange elements. Clear text and click away to
+            remove it. Undo is always available.
           </p>
           <button
             className="text-button"
@@ -959,6 +1026,35 @@ export function Editor() {
                       </button>
                     </div>
                     <div className="form-stack compact">
+                      {selected && (
+                        <ElementInspector
+                          selection={selected}
+                          placement={placementAtWidth(
+                            elementPlacement(
+                              document,
+                              selected,
+                              width <= 760 ? "mobile" : "desktop",
+                            ),
+                            width,
+                          )}
+                          device={width <= 760 ? "mobile" : "desktop"}
+                          onChange={(value) =>
+                            changePlacement(
+                              selected,
+                              value,
+                              width <= 760 ? "mobile" : "desktop",
+                            )
+                          }
+                          onReset={() =>
+                            changePlacement(
+                              selected,
+                              null,
+                              width <= 760 ? "mobile" : "desktop",
+                            )
+                          }
+                          onRemove={() => deleteSelection(selected)}
+                        />
+                      )}
                       <label>
                         Heading
                         <input
@@ -1165,6 +1261,22 @@ export function Editor() {
                       </details>
                       <details open={section.items.length > 0}>
                         <summary>Items ({section.items.length})</summary>
+                        {section.items.length > 6 && (
+                          <label className="checkbox-label review-import-choice">
+                            <input
+                              type="checkbox"
+                              checked={Boolean(section.initialItemCount)}
+                              onChange={(event) =>
+                                updateSection({
+                                  initialItemCount: event.target.checked
+                                    ? 6
+                                    : undefined,
+                                })
+                              }
+                            />
+                            Show six entries first, with the rest expandable
+                          </label>
+                        )}
                         <div className="item-list">
                           {section.items.map((item, index) => (
                             <div className="item-row" key={item.id}>
@@ -1316,6 +1428,28 @@ export function Editor() {
                           ))}
                         </select>
                       </label>
+                      <label className="checkbox-label">
+                        <input
+                          type="checkbox"
+                          checked={document.theme.showHeader !== false}
+                          onChange={(event) =>
+                            changeTheme({ showHeader: event.target.checked })
+                          }
+                        />
+                        Show portfolio header
+                      </label>
+                      <label className="checkbox-label">
+                        <input
+                          type="checkbox"
+                          checked={document.theme.showSectionLinks !== false}
+                          onChange={(event) =>
+                            changeTheme({
+                              showSectionLinks: event.target.checked,
+                            })
+                          }
+                        />
+                        Show section navigation
+                      </label>
                       <Slider
                         label="Body size"
                         value={document.theme.fontSize}
@@ -1450,6 +1584,11 @@ export function Editor() {
               setSelected(s);
             }}
             onEdit={directEdit}
+            onPlacement={changePlacement}
+            onRemove={deleteSelection}
+            onUndo={undo}
+            onRedo={redo}
+            onClear={() => setSelected(null)}
             onResize={({ selection, width }) =>
               change({
                 ...document,
@@ -1463,6 +1602,22 @@ export function Editor() {
           />
           {!preview && (
             <div className="canvas-dock">
+              <button
+                title="Add text box"
+                aria-label="Add text box"
+                disabled={document.sections.length >= 30}
+                onClick={() => addCanvasElement()}
+              >
+                <span className="canvas-text-tool">T</span>
+              </button>
+              <button
+                title="Add image element"
+                aria-label="Add image element"
+                disabled={document.sections.length >= 30}
+                onClick={() => canvasImageInput.current?.click()}
+              >
+                <Image />
+              </button>
               <button
                 title="Select and edit"
                 aria-label="Select and edit"
@@ -1495,6 +1650,23 @@ export function Editor() {
           )}
         </div>
       </div>
+      <input
+        ref={canvasImageInput}
+        hidden
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif"
+        onChange={async (event) => {
+          const input = event.currentTarget;
+          const file = input.files?.[0];
+          if (!file) return;
+          try {
+            addCanvasElement(await uploadImage(id, await readImage(file)));
+          } catch (error) {
+            setError(message(error));
+          }
+          input.value = "";
+        }}
+      />
       <input
         ref={imageInput}
         hidden
@@ -1529,6 +1701,7 @@ export function Editor() {
       {informationOpen && (
         <PortfolioInformationDialog
           document={document}
+          projectId={id}
           onClose={() => setInformationOpen(false)}
           onApply={(next, conflicts) => {
             change(next);

@@ -1,3 +1,4 @@
+import { reserveDaily } from '../lib/reserveDaily.mjs';
 import { get, head, put } from '@vercel/blob';
 import { handleWaitlistRequest } from '../lib/waitlist.mjs';
 
@@ -54,6 +55,8 @@ async function sendNotification({ payload }) {
 export async function POST(request) {
   return handleWaitlistRequest(request, {
     preview,
+    reserve: () => reserveDaily(preview ? "preview-waitlist" : "waitlist",
+      process.env.WAITLIST_DAILY_LIMIT ?? "200", process.env.BLOB_READ_WRITE_TOKEN),
     head,
     get: key => get(key, { access: 'private', useCache: false }),
     save: ({ key, record }) => blobPut({ key, record }),

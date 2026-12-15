@@ -1,7 +1,7 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import JSZip from "jszip";
-import portfolioCss from "../portfolio/portfolio.css?raw";
+import portfolioCss from "../portfolio/styles";
 import { PortfolioRenderer } from "../portfolio/PortfolioRenderer";
 import {
   portfolioSchema,

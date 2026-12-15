@@ -9,6 +9,7 @@ import {
 } from "@phosphor-icons/react";
 import { Header, Modal, PortfolioThumbnail } from "../components/ui";
 import { templates } from "../data/templates";
+import { getStudioDesign } from "../data/studio-designs";
 import {
   createPersonalizedPortfolio,
   recommendDesigns,
@@ -17,45 +18,40 @@ import {
 import { Canvas } from "../components/Canvas";
 import type { StudentProfile as SharedStudentProfile } from "../../shared/student";
 import "./onboarding.css";
+import "./designs.css";
 import type {
   PortfolioDocument,
   PortfolioTemplate,
 } from "../../shared/portfolio";
 
 type Recommendation = { id: string; reason: string };
-const approvedDesignIds = new Set([
-  "signal-v2",
-  "field-notes",
-  "cobalt-v2",
-  "portrait",
-  "offset",
-  "ledger",
-  "nightfall",
-  "open-studio",
-  "first-light",
-  "colourblock",
-]);
-const approvedTemplates = templates.filter((template) =>
-  approvedDesignIds.has(template.id),
-);
+const approvedTemplates = templates;
 
 export function DesignGallery({
   selected,
   onChoose,
   student,
   document,
+  initialPreviewId,
+  needsReview = false,
 }: {
   selected?: string;
   onChoose: (id: string, document?: PortfolioDocument) => void;
   student?: SharedStudentProfile;
   document?: PortfolioDocument;
+  initialPreviewId?: string | null;
+  needsReview?: boolean;
 }) {
   const [filter, setFilter] = useState("All");
-  const [preview, setPreview] = useState<PortfolioTemplate | null>(null);
+  const [preview, setPreview] = useState<PortfolioTemplate | null>(
+    () =>
+      approvedTemplates.find((template) => template.id === initialPreviewId) ??
+      null,
+  );
   const [mobile, setMobile] = useState(false);
   const recommendations = useMemo<Recommendation[]>(
-    () => (student ? recommendDesigns(student) : []),
-    [student],
+    () => (student ? recommendDesigns(student, { needsReview }) : []),
+    [student, needsReview],
   );
   const recommendationById = useMemo(
     () => new Map(recommendations.map((item) => [item.id, item.reason])),
@@ -82,35 +78,54 @@ export function DesignGallery({
       : template.document;
   };
   const visibleTemplates = orderedTemplates.filter(
-    (template) => filter === "All" || template.category === filter,
+    (template) =>
+      filter === "All" || getStudioDesign(template.id)?.family === filter,
   );
 
   return (
     <>
       <div className="filter-row" aria-label="Filter designs">
-        {["All", "Creative", "Technical", "Academic", "Professional"].map(
-          (category) => (
-            <button
-              key={category}
-              className={filter === category ? "active" : ""}
-              onClick={() => setFilter(category)}
-              type="button"
-            >
-              {category}
-            </button>
-          ),
-        )}
+        {[
+          "All",
+          "Quiet",
+          "Editorial",
+          "Structured",
+          "Modular",
+          "Visual",
+          "Expressive",
+        ].map((category) => (
+          <button
+            key={category}
+            className={filter === category ? "active" : ""}
+            onClick={() => setFilter(category)}
+            type="button"
+            aria-pressed={filter === category}
+          >
+            {category}
+          </button>
+        ))}
       </div>
       {student && recommendations.length > 0 && (
         <div className="design-recommendation-note" role="status">
           <Sparkle />
           <span>
             Your best matches are first. Every direction stays editable, and you
-            can choose any of the ten.
+            can choose any of the {templates.length} designs.
           </span>
         </div>
       )}
-      <div className="design-grid">
+      {student && needsReview && (
+        <p className="design-recommendation-note" role="status">
+          Check the flagged details before relying on design recommendations.
+          You can still preview every design.
+        </p>
+      )}
+      <p className="design-preview-context">
+        {student || document
+          ? `Every preview uses ${document?.profile.name || student?.name || "your"}’s information. Switching changes the design and keeps your content.`
+          : "Examples use fictional profiles. Upload your CV to preview every design with your own information."}
+      </p>
+      <div className="design-grid studio-design-grid">
         {visibleTemplates.map((template) => {
           const personalized = getDocument(template);
           const reason = recommendationById.get(template.id);
@@ -125,7 +140,7 @@ export function DesignGallery({
                 onClick={() => setPreview(template)}
                 aria-label={`Preview ${template.name}`}
               >
-                <PortfolioThumbnail document={personalized} height={265} />
+                <PortfolioThumbnail document={personalized} height={360} />
                 <span className="preview-label">Preview design</span>
               </button>
               <div className="design-info">
@@ -211,17 +226,20 @@ export function DesignGallery({
 }
 
 export function Designs() {
-  const [, setParams] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   return (
     <>
       <Header />
       <main className="page wide-page">
         <div className="page-intro">
-          <span className="eyebrow">A PLACE TO BEGIN</span>
           <h1>Find your starting point.</h1>
-          <p>Ten different perspectives. Every detail is yours to change.</p>
+          <Link className="button primary" to="/new">
+            Preview with your CV <ArrowRight />
+          </Link>
         </div>
         <DesignGallery
+          key={params.get("preview") ?? "gallery"}
+          initialPreviewId={params.get("preview")}
           onChoose={(id) => {
             setParams({ design: id });
             window.location.assign(`/new?design=${id}`);

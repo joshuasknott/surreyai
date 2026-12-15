@@ -1,3 +1,4 @@
+import { studioTemplates } from "./studio-templates";
 import type {
   PortfolioDocument,
   PortfolioItem,
@@ -2463,10 +2464,11 @@ const newTenTemplates: PortfolioTemplate[] = [
   },
 ];
 
-export const templates: PortfolioTemplate[] = newTenTemplates;
+export const templates: PortfolioTemplate[] = studioTemplates;
 const allTemplates: PortfolioTemplate[] = [
   ...legacyTemplates,
   ...newTenTemplates,
+  ...studioTemplates,
 ];
 
 export function getTemplate(id: string): PortfolioTemplate {

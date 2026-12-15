@@ -1,0 +1,343 @@
+/* Third study: nine independent compositions, sharing factual record primitives. */
+.portfolio.edition-three{font:19px/1.65 Inter,Arial,sans-serif;--pad:clamp(28px,5vw,72px)}
+.portfolio.edition-three .portfolio-layout{display:block;max-width:1440px;padding:0 var(--pad)}
+.portfolio.edition-three .site-top{max-width:1440px;padding:26px var(--pad);font:500 16px/1.5 Inter,sans-serif}
+.portfolio.edition-three .site-top>span{font-size:14px;letter-spacing:0;text-transform:none}
+.portfolio.edition-three .hero{position:static;display:block;padding:64px 0;min-width:0}
+.portfolio.edition-three .hero h1{font:550 clamp(68px,7.5vw,112px)/1 var(--display);letter-spacing:-.055em;max-width:none}
+.portfolio.edition-three.long-name .hero h1{font-size:clamp(56px,5.8vw,84px)}
+.portfolio.edition-three .headline{font:500 30px/1.3 Inter,sans-serif;max-width:32ch;margin-top:28px}
+.portfolio.edition-three .hero-context{max-width:680px;margin:30px 0 0}
+.portfolio.edition-three .hero-context:empty{display:none}
+.portfolio.edition-three .hero-context>.description{font-size:21px;line-height:1.65}
+.portfolio.edition-three .location{font:500 15px/1.5 Inter,sans-serif;margin-bottom:24px}
+.portfolio.edition-three .section-nav{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px 28px;font:15px/1.5 Inter,sans-serif;margin:30px 0 0}
+.portfolio.edition-three .section-nav a{min-height:44px;display:inline-flex;align-items:center}
+.portfolio.edition-three .section-nav span{font:14px/1.5 Inter,sans-serif}
+.portfolio.edition-three .portfolio-sections{display:block;margin:0;padding:0;max-width:none}
+.portfolio.edition-three .section{display:block;padding:44px 0 56px;border-top:1px solid var(--rule);margin:0;min-width:0}
+.portfolio.edition-three .section-heading{display:flex;align-items:baseline;gap:22px;margin:0 0 24px;padding:0;border:0}
+.portfolio.edition-three .section-heading h2{font:500 40px/1.16 var(--display);letter-spacing:-.035em;text-transform:none;color:inherit}
+.portfolio.edition-three .section-number{font:500 16px/1.3 Inter,sans-serif;margin:0;padding:0;color:var(--accent);white-space:nowrap;flex-shrink:0}
+.portfolio.edition-three .records{display:block;margin:0}
+.portfolio.edition-three .record{display:block;padding:28px 0;border:0;margin:0;min-width:0}
+.portfolio.edition-three .record+.record{border-top:1px solid var(--rule)}
+.portfolio.edition-three .record-number{display:none}
+.portfolio.edition-three .record-date{font:500 15px/1.5 Inter,sans-serif;margin:0 0 14px;padding:0;color:var(--muted)}
+.portfolio.edition-three .record-copy{min-width:0}
+.portfolio.edition-three .record h3{font:500 36px/1.16 var(--display);letter-spacing:-.025em}
+.portfolio.edition-three .record h3 a span{font-size:22px}
+.portfolio.edition-three .record .description{font:19px/1.7 Inter,sans-serif;max-width:62ch;color:var(--muted);margin-top:18px}
+.portfolio.edition-three .subtitle{font:16px/1.55 Inter,sans-serif;color:var(--muted);margin-top:10px}
+.portfolio.edition-three .tags{font:14px/1.6 Inter,sans-serif;gap:8px 20px;margin-top:20px}
+.portfolio.edition-three .word-list{font:23px/1.5 var(--display);gap:12px 30px;padding:0}
+.portfolio.edition-three .word-list li{padding:10px 0}
+.portfolio.edition-three .record figure{margin:0 0 24px;min-width:0}
+.portfolio.edition-three .record img{max-height:560px;object-fit:contain;width:100%;height:auto}
+.portfolio.edition-three .record figcaption{font:13px/1.5 Inter,sans-serif;letter-spacing:0}
+.portfolio.edition-three .more-records{grid-column:1/-1;min-width:0}
+.portfolio.edition-three .long-text summary,.portfolio.edition-three .more-records>summary{font:16px/1.5 Inter,sans-serif;padding:14px 0}
+.portfolio.edition-three .contact-links{font:16px/1.5 Inter,sans-serif;gap:12px 24px}
+.portfolio.edition-three .portfolio-footer{max-width:1296px;margin:40px var(--pad) 0;padding:40px 0;font:16px/1.5 Inter,sans-serif}
+.portfolio.edition-three .portfolio-footer>p{font:500 56px/1.1 var(--display)}
+.portfolio.edition-three.compact .section{padding-block:30px}
+.portfolio.edition-three.compact .record{padding-block:20px}
+
+/* MARGIN — a generous personal letter, in berry ink on porcelain. */
+.t-margin.edition-three{--bg:#fff8f2;--ink:#4f1930;--muted:#64525a;--accent:#8a284c;--rule:#d9c5cc;--display:Fraunces,Georgia,serif}
+.t-margin.edition-three .site-top,.t-margin.edition-three .portfolio-layout{max-width:1020px}
+.t-margin.edition-three .site-top{border-bottom:2px solid var(--ink)}
+.t-margin.edition-three .hero{padding:60px 0 48px}
+.t-margin.edition-three .hero h1{font-size:clamp(70px,7.2vw,104px);font-weight:500}
+.t-margin.edition-three .headline{font:400 34px/1.35 Fraunces,serif}
+.t-margin.edition-three .hero-context{max-width:620px;margin-top:30px}
+.t-margin.edition-three .hero-context>.description{font-size:22px;color:var(--ink)}
+.t-margin.edition-three .section-nav{border-block:1px solid var(--rule);padding-block:10px}
+.t-margin.edition-three .section{display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px;padding:42px 0;border-top:0}
+.t-margin.edition-three .section-heading h2{font:400 italic 27px/1.3 Fraunces,serif;color:var(--accent)}
+.t-margin.edition-three .section-heading{margin-top:5px}
+.t-margin.edition-three .record{padding-top:0;padding-bottom:30px}
+.t-margin.edition-three .record+.record{padding-top:30px;border-top:1px solid var(--rule)}
+.t-margin.edition-three .record h3{font:500 36px/1.18 Fraunces,serif}
+.t-margin.edition-three .portfolio-footer{max-width:876px;margin-inline:auto;border-top:2px solid var(--ink)}
+
+/* LEDGER — a navy identity banner and a spacious, date-led career register. */
+.t-ledger.edition-three{--bg:#f7f3e9;--ink:#102f50;--muted:#4c5c6b;--accent:#a73918;--rule:#c1c8cb;--display:Fraunces,Georgia,serif}
+.t-ledger.edition-three .hero{margin:28px 0 0;background:#102f50;color:#fff7e8;padding:52px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px 64px;--muted:#e2e7e9;--accent:#ffd49b;--rule:#637a91}
+.t-ledger.edition-three .hero-context{margin:0;align-self:end}
+.t-ledger.edition-three .hero h1{font-size:clamp(66px,6.8vw,100px)}
+.t-ledger.edition-three .headline{font-size:28px}
+.t-ledger.edition-three .section-nav{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:18px;margin-top:0}
+.t-ledger.edition-three .section{padding:50px 0 40px}
+.t-ledger.edition-three .section-heading{padding-bottom:20px;border-bottom:2px solid var(--ink);margin:0 0 12px}
+.t-ledger.edition-three .section-heading h2{font:500 36px/1.2 Inter,sans-serif}
+.t-ledger.edition-three .record{display:grid;grid-template-columns:190px minmax(0,1fr);gap:40px;padding:32px 0}
+.t-ledger.edition-three .record-date{color:var(--accent);font-size:17px;padding-top:5px}
+.t-ledger.edition-three .record-copy{border-left:2px solid var(--rule);padding-left:40px}
+.t-ledger.edition-three .record h3{font-size:40px}
+.t-ledger.edition-three .record:has(.record-date:empty){grid-template-columns:1fr}
+.t-ledger.edition-three .record:has(.record-date:empty) .record-copy{padding-left:0;border:0}
+.t-ledger.edition-three .record figure{grid-column:2}
+.t-ledger.edition-three .record:has(.record-date:empty) figure{grid-column:1}
+
+/* TESSERA — a charcoal masthead and an adaptive mustard/white modular grid. */
+.t-tessera.edition-three{--bg:#f0eee7;--ink:#242c29;--muted:#50574f;--accent:#66501b;--rule:#b8bcb2;--display:Space,Inter,sans-serif}
+.t-tessera.edition-three .portfolio-layout{padding-bottom:24px}
+.t-tessera.edition-three .hero{background:#242c29;color:#fffdf2;padding:50px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;--muted:#e0e5d8;--accent:#f9d46c;--rule:#70796b}
+.t-tessera.edition-three .hero h1{color:#f9d46c;font-size:clamp(68px,7vw,104px);font-weight:600}
+.t-tessera.edition-three .hero-context{margin:0;align-self:end}
+.t-tessera.edition-three .hero .section-nav{display:none}
+.t-tessera.edition-three .portfolio-sections{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:22px;margin-top:22px;align-items:start}
+.t-tessera.edition-three .section{grid-column:span 6;background:#fffdf6;padding:36px;border:0;align-self:stretch}
+.t-tessera.edition-three .section:first-child{grid-column:span 8;background:#f9d46c;--muted:#514421;--accent:#574319;--rule:#b29443}
+.t-tessera.edition-three .section:nth-child(2){grid-column:span 4}
+.t-tessera.edition-three .section:nth-child(3n){background:#dfe9d2}
+.t-tessera.edition-three .section:has(.records>.record:nth-of-type(3)){grid-column:1/-1}
+.t-tessera.edition-three .portfolio-sections:has(>.section:first-child .records>.record:nth-of-type(3))>.section:nth-child(2){grid-column:span 6}
+.t-tessera.edition-three .section-heading{align-items:start;gap:18px}
+.t-tessera.edition-three .section-number{display:block;padding-top:8px}
+.t-tessera.edition-three .section-heading h2{font-size:36px}
+.t-tessera.edition-three .record h3{font-size:34px}
+.t-tessera.edition-three .section:has(.records>.record:nth-of-type(3)) .records{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 40px}
+.t-tessera.edition-three .section:has(.records>.record:nth-of-type(3)) .record{border-top:1px solid var(--rule);padding-top:24px}
+.t-tessera.edition-three .word-list{display:flex;font-size:25px}
+.t-tessera.edition-three.dense-lead .section.word-section .records{display:block}
+.t-tessera.edition-three .section:last-child:nth-child(odd){grid-column:1/-1}
+
+/* SIGNAL — an acid-yellow poster followed by a dark, numbered evidence archive. */
+.t-signal.edition-three{--bg:#20221c;--ink:#fafced;--muted:#cbd1bf;--accent:#edff72;--rule:#52594a;--display:Space,Inter,sans-serif;font-family:Space,Inter,sans-serif}
+.t-signal.edition-three .site-top{max-width:none;background:#edff72;color:#20221c;border-color:#68742d}
+.t-signal.edition-three .site-top>span{color:#3e482c}
+.t-signal.edition-three .portfolio-layout{max-width:none;padding:0}
+.t-signal.edition-three .hero{background:#edff72;color:#20221c;padding:50px var(--pad) 36px;--muted:#3e482c;--accent:#20221c;--rule:#a0b044}
+.t-signal.edition-three .hero h1{font-size:clamp(76px,10.5vw,156px);font-weight:650;letter-spacing:-.07em;text-transform:uppercase}
+.t-signal.edition-three .hero-identity{border-bottom:2px solid var(--ink);padding-bottom:30px}
+.t-signal.edition-three .headline{font-family:Space,sans-serif;max-width:42ch}
+.t-signal.edition-three .hero-context{max-width:none;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:56px;margin-top:26px}
+.t-signal.edition-three .hero-context>.description{font-family:Space,sans-serif;max-width:55ch;color:#303729}
+.t-signal.edition-three .contact-links{margin:0;align-content:start}
+.t-signal.edition-three .section-nav{margin-top:22px}
+.t-signal.edition-three .portfolio-sections{max-width:1440px;margin:auto;padding:0 var(--pad)}
+.t-signal.edition-three .section-heading h2{font-size:44px}
+.t-signal.edition-three .section-number{display:inline;font-size:28px}
+.t-signal.edition-three .record,.t-signal.edition-three .record:has(.record-date:empty){display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px 30px;padding:32px 0}
+.t-signal.edition-three .record-number{display:block;grid-row:1/4;font:500 28px/1.2 Space,sans-serif;color:var(--accent)}
+.t-signal.edition-three .record-copy,.t-signal.edition-three .record-date,.t-signal.edition-three .record figure{grid-column:2;grid-row:auto}
+.t-signal.edition-three .record h3{font:500 42px/1.1 Space,sans-serif}
+.t-signal.edition-three .record-copy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 56px;align-items:start}
+.t-signal.edition-three .record-copy h3,.t-signal.edition-three .record-copy .subtitle{grid-column:1}
+.t-signal.edition-three .record-copy .description{grid-column:2;grid-row:1/3;margin-top:0;font-family:Space,sans-serif}
+.t-signal.edition-three .record-copy .long-text,.t-signal.edition-three .record-copy .tags{grid-column:2}
+.t-signal.edition-three .record-copy .long-text .description{display:block}
+.t-signal.edition-three .record.has-media figure{max-width:800px}
+
+/* COMMONPLACE — front matter and an essay column, with forest-green margin notes. */
+.t-commonplace.edition-three{--bg:#fff7df;--ink:#184b3c;--muted:#4f6150;--accent:#206b4c;--rule:#bbcab0;--display:Fraunces,Georgia,serif}
+.t-commonplace.edition-three .portfolio-layout,.t-commonplace.edition-three .site-top{max-width:1280px}
+.t-commonplace.edition-three .hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px 64px;padding-top:58px}
+.t-commonplace.edition-three .hero-identity{grid-column:1/-1}
+.t-commonplace.edition-three .headline{font:400 italic 38px/1.35 Fraunces,serif;max-width:32ch}
+.t-commonplace.edition-three .hero-context{margin:0;align-self:start}
+.t-commonplace.edition-three .hero-context>.description{font:400 23px/1.65 Fraunces,serif;color:var(--ink)}
+.t-commonplace.edition-three .section-nav{display:flex;flex-direction:column;gap:0;margin:0;border:0;border-left:2px solid var(--ink);padding:0 0 0 30px}
+.t-commonplace.edition-three .section{display:grid;grid-template-columns:260px minmax(0,1fr);gap:56px;border:0;padding:0 0 56px}
+.t-commonplace.edition-three .section-heading{display:block;padding:26px 24px 0 0;border-top:3px solid var(--ink)}
+.t-commonplace.edition-three .section-heading h2{font:400 italic 32px/1.25 Fraunces,serif}
+.t-commonplace.edition-three .section-number{display:block;margin-bottom:16px}
+.t-commonplace.edition-three .records{border-top:1px solid var(--rule)}
+.t-commonplace.edition-three .record h3{font-size:40px}
+.t-commonplace.edition-three .record .description{font:400 21px/1.7 Fraunces,serif;color:#3d5545}
+.t-commonplace.edition-three .word-list{padding-top:24px;font-size:28px}
+
+/* FOLIO — a scholarly masthead, tabbed contents and a hanging bibliography. */
+.t-folio.edition-three{--bg:#fffafc;--ink:#64223f;--muted:#68515c;--accent:#8a2850;--rule:#dac0cc;--display:Fraunces,Georgia,serif}
+.t-folio.edition-three .site-top{display:flex;border-bottom:2px solid var(--ink)}
+.t-folio.edition-three .portfolio-layout{max-width:1280px}
+.t-folio.edition-three .hero{text-align:center;padding:54px 0 0}
+.t-folio.edition-three .hero h1{font-size:clamp(72px,8vw,116px)}
+.t-folio.edition-three .headline{font:400 30px/1.4 Fraunces,serif;max-width:38ch;margin:24px auto 0}
+.t-folio.edition-three .hero-context{max-width:760px;margin:26px auto 0}
+.t-folio.edition-three .hero-context>.description{font-size:20px}
+.t-folio.edition-three .contact-links{justify-content:center;margin-top:16px}
+.t-folio.edition-three .section-nav{justify-content:center;gap:0;border-block:1px solid var(--rule);padding:0;margin:36px 0 0;background:#f8e4ed}
+.t-folio.edition-three .section-nav a{padding:18px 24px;border-right:1px solid var(--rule)}
+.t-folio.edition-three .section{border:0;padding:44px 0}
+.t-folio.edition-three .section-heading{border-bottom:3px solid var(--ink);padding-bottom:20px}
+.t-folio.edition-three .section-heading h2{font-size:44px}
+.t-folio.edition-three .record{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px 28px;padding:28px 0}
+.t-folio.edition-three .record-number{display:block;grid-column:1;grid-row:1/4;font:400 38px/1.1 Fraunces,serif;color:var(--accent)}
+.t-folio.edition-three .record-date,.t-folio.edition-three .record-copy,.t-folio.edition-three .record figure{grid-column:2}
+.t-folio.edition-three .record h3{font:400 40px/1.18 Fraunces,serif;max-width:42ch}
+.t-folio.edition-three .record h3 a{text-decoration:underline;text-decoration-thickness:1px}
+.t-folio.edition-three .word-list{font-family:Inter,sans-serif}
+
+/* MONOGRAPH — an aubergine cover and oversized, peach chapter openings. */
+.t-monograph.edition-three{--bg:#fff3e9;--ink:#3e2038;--muted:#705768;--accent:#8e355c;--rule:#d7bdcb;--display:Fraunces,Georgia,serif}
+.t-monograph.edition-three .site-top{max-width:none;background:#3e2038;color:#ffe3cf;border-color:#795c71}
+.t-monograph.edition-three .site-top>span{color:#e5cbd9}
+.t-monograph.edition-three .portfolio-layout{max-width:none;padding:0}
+.t-monograph.edition-three .hero{background:#3e2038;color:#ffe3cf;--muted:#efcfdf;--accent:#ffc9ab;--rule:#795c71;padding:56px var(--pad) 38px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:38px 72px}
+.t-monograph.edition-three .hero h1{font-size:clamp(84px,9.2vw,136px);font-weight:450}
+.t-monograph.edition-three .headline{font:400 32px/1.4 Fraunces,serif}
+.t-monograph.edition-three .hero-context{margin:0;align-self:end}
+.t-monograph.edition-three .section-nav{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:18px;margin:0;justify-content:space-between}
+.t-monograph.edition-three .portfolio-sections{max-width:none}
+.t-monograph.edition-three .section{padding:0 0 48px;border-top:0}
+.t-monograph.edition-three .section-heading{display:grid;grid-template-columns:170px minmax(0,1fr);gap:48px;background:#ffe0cb;padding:38px var(--pad);margin:0}
+.t-monograph.edition-three .section-number{display:block;font:400 104px/1 Fraunces,serif;color:#8e355c}
+.t-monograph.edition-three .section-heading h2{font:400 64px/1.04 Fraunces,serif;align-self:center}
+.t-monograph.edition-three .records{margin:28px var(--pad) 0 calc(var(--pad) + 218px);max-width:920px}
+.t-monograph.edition-three .record h3{font:400 40px/1.2 Fraunces,serif}
+.t-monograph.edition-three .record .description{font-size:20px}
+.t-monograph.edition-three .word-list{font-size:28px}
+
+/* OUTLINE — vermilion Swiss typography and a precisely ruled index. */
+.t-outline.edition-three{--bg:#fffef9;--ink:#202220;--muted:#595c57;--accent:#bd280f;--rule:#b9bdb3;--display:Inter,Arial,sans-serif}
+.t-outline.edition-three .site-top{border-bottom:3px solid var(--ink)}
+.t-outline.edition-three .hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:36px 64px;padding-top:38px}
+.t-outline.edition-three .hero-identity{grid-column:1/-1}
+.t-outline.edition-three .hero h1{font:700 clamp(88px,11vw,162px)/.88 Inter,sans-serif;letter-spacing:-.08em;color:var(--accent);text-transform:uppercase}
+.t-outline.edition-three .headline{font-size:32px;max-width:44ch;margin-top:34px}
+.t-outline.edition-three .hero-context{margin:0}
+.t-outline.edition-three .section-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;gap:0 24px;align-content:start}
+.t-outline.edition-three .section-nav a{border-bottom:1px solid var(--ink);padding:12px 0}
+.t-outline.edition-three .section{padding:0 0 50px;border:0}
+.t-outline.edition-three .section-heading{border-block:3px solid var(--ink);padding:20px 0;margin-bottom:0}
+.t-outline.edition-three .section-heading h2{font:600 32px/1.2 Inter,sans-serif}
+.t-outline.edition-three .section-number{display:block;font-size:24px}
+.t-outline.edition-three .record,.t-outline.edition-three .record:has(.record-date:empty){display:grid;grid-template-columns:74px 140px minmax(0,1fr);gap:28px;padding:34px 0}
+.t-outline.edition-three .record-number{display:block;font:500 38px/1 Inter,sans-serif;color:var(--accent)}
+.t-outline.edition-three .record-date{font:15px/1.5 Inter,sans-serif}
+.t-outline.edition-three .record-copy{grid-column:3;border-left:3px solid var(--accent);padding-left:32px}
+.t-outline.edition-three .record:has(.record-date:empty){grid-template-columns:74px minmax(0,1fr)}
+.t-outline.edition-three .record:has(.record-date:empty) .record-copy{grid-column:2}
+.t-outline.edition-three .record figure{grid-column:3}
+.t-outline.edition-three .record:has(.record-date:empty) figure{grid-column:2}
+.t-outline.edition-three .record h3{font:550 36px/1.15 Inter,sans-serif}
+.t-outline.edition-three .word-list{padding-top:24px}
+
+/* ATELIER — an apricot/forest split introduction and alternating studio bands. */
+.t-atelier.edition-three{--bg:#ffd0ae;--ink:#143e32;--muted:#3c5644;--accent:#143e32;--rule:#b59170;--display:Fraunces,Georgia,serif;font-family:Space,Inter,sans-serif}
+.t-atelier.edition-three .site-top{max-width:none;border-bottom:2px solid var(--ink)}
+.t-atelier.edition-three .portfolio-layout{max-width:none;padding:0}
+.t-atelier.edition-three .hero{padding:0;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:0}
+.t-atelier.edition-three .hero-identity{padding:54px var(--pad)}
+.t-atelier.edition-three .hero h1{font-size:clamp(78px,8.4vw,126px);font-weight:500}
+.t-atelier.edition-three .headline{font:500 30px/1.35 Space,sans-serif}
+.t-atelier.edition-three .hero-context{padding:54px 48px;background:#143e32;color:#fff7df;--muted:#d4dfd0;--accent:#ffd0ae;--rule:#758a76;margin:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;max-width:none}
+.t-atelier.edition-three .hero-context>.description{font:400 23px/1.6 Space,sans-serif;color:#fff7df}
+.t-atelier.edition-three .section-nav{grid-column:1/-1;margin:0;padding:18px var(--pad);border-block:1px solid var(--ink);background:#ffd0ae}
+.t-atelier.edition-three .section{padding:46px var(--pad) 64px;background:#fff7df;border:0}
+.t-atelier.edition-three .section:nth-child(even){background:#143e32;color:#fff7df;--muted:#d4dfd0;--rule:#758a76;--accent:#ffd0ae}
+.t-atelier.edition-three .section-heading{justify-content:space-between;border-bottom:1px solid var(--rule);padding-bottom:24px}
+.t-atelier.edition-three .section-heading h2{font:400 64px/1.1 Fraunces,serif}
+.t-atelier.edition-three .section-number{display:block;font-size:20px}
+.t-atelier.edition-three .records:not(:has(.word-list)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 64px}
+.t-atelier.edition-three .records:has(>.record:only-child){grid-template-columns:1fr}
+.t-atelier.edition-three .record+.record{border:0}
+.t-atelier.edition-three .record h3{font:400 42px/1.16 Fraunces,serif}
+.t-atelier.edition-three .record .description{font-family:Space,sans-serif;font-size:20px}
+.t-atelier.edition-three .word-list{font:500 28px/1.5 Space,sans-serif}
+.t-atelier.edition-three .portfolio-footer{max-width:none;margin:0;padding:44px var(--pad);border:0}
+.t-atelier.edition-three :is(.site-top,.site-top>span,.location,.section-nav,.section-nav span,.subtitle,.record-date,.tags,.contact-links,.long-text summary,.more-records>summary,.fixture-label,.portfolio-footer){font-family:Space,Inter,sans-serif}
+
+@media(max-width:1000px){
+ .portfolio.edition-three{--pad:36px}
+ .t-margin.edition-three .section{grid-template-columns:160px minmax(0,1fr);gap:28px}
+ .t-ledger.edition-three .hero,.t-tessera.edition-three .hero{padding:36px;gap:36px}
+ .t-ledger.edition-three .record{grid-template-columns:130px minmax(0,1fr);gap:24px}
+ .t-ledger.edition-three .record-copy{padding-left:24px}
+ .t-tessera.edition-three .section:first-child,.t-tessera.edition-three .section:nth-child(2){grid-column:span 6}
+ .t-tessera.edition-three .section{padding:28px}
+ .t-signal.edition-three .record-copy{gap:16px 30px}
+ .t-commonplace.edition-three .section{grid-template-columns:190px minmax(0,1fr);gap:36px}
+ .t-monograph.edition-three .hero{gap:38px}
+ .t-monograph.edition-three .section-heading{grid-template-columns:100px minmax(0,1fr);gap:32px}
+ .t-monograph.edition-three .section-number{font-size:80px}
+ .t-monograph.edition-three .section-heading h2{font-size:52px}
+ .t-monograph.edition-three .records{margin-left:calc(var(--pad) + 132px)}
+ .t-outline.edition-three .record{grid-template-columns:50px 100px minmax(0,1fr);gap:20px}
+ .t-atelier.edition-three .hero-context{padding:36px}
+ .t-atelier.edition-three .section-heading h2{font-size:52px}
+ .t-atelier.edition-three .records:not(:has(.word-list)){gap:24px 40px}
+}
+@media(max-width:760px){
+ .portfolio.edition-three{--pad:24px}
+ .portfolio.edition-three .site-top{padding:22px var(--pad)}
+ .portfolio.edition-three .site-top>span{display:none}
+ .portfolio.edition-three .hero{display:block;padding:36px 0}
+ .portfolio.edition-three .hero h1{font-size:64px!important;line-height:1!important;letter-spacing:-.055em!important}
+ .portfolio.edition-three.long-name .hero h1{font-size:46px!important;line-height:1.04!important}
+ .portfolio.edition-three .headline{font-size:27px!important;line-height:1.35;margin-top:24px!important}
+ .portfolio.edition-three .hero-context{margin:24px 0 0!important;max-width:none}
+ .portfolio.edition-three .description,.portfolio.edition-three .record .description,.portfolio.edition-three .hero-context>.description{font-size:18px!important;line-height:1.65}
+ .portfolio.edition-three .section-nav{font-size:14px;gap:4px 18px;margin-top:24px;display:flex;flex-direction:row}
+ .portfolio.edition-three .section-nav span{font-size:14px}
+ .portfolio.edition-three .section{display:block;padding:30px 0 40px}
+ .portfolio.edition-three .section-heading h2{font-size:34px!important;line-height:1.15}
+ .portfolio.edition-three .record h3{font-size:30px!important;line-height:1.18}
+ .portfolio.edition-three .record-date{font-size:14px}
+ .portfolio.edition-three .record{padding:24px 0}
+ .portfolio.edition-three .word-list{font-size:22px!important}
+ .portfolio.edition-three .portfolio-footer{margin:24px var(--pad) 0;padding:32px 0}
+ .portfolio.edition-three .portfolio-footer>p{font-size:44px}
+ .t-margin.edition-three .section-heading{margin-bottom:24px}
+ .t-margin.edition-three .record{padding-top:0}
+ .t-margin.edition-three .section{border-top:1px solid var(--rule)}
+ .t-ledger.edition-three .hero{padding:30px 24px;margin:20px -24px 0}
+ .t-ledger.edition-three .record{display:block}
+ .t-ledger.edition-three .record-copy{border:0;padding:0}
+ .t-ledger.edition-three .section-heading{padding-bottom:18px}
+ .t-tessera.edition-three .portfolio-layout{padding:0 16px}
+ .t-tessera.edition-three .hero{padding:30px 24px}
+ .t-tessera.edition-three .hero .section-nav{display:none}
+ .t-tessera.edition-three .portfolio-sections{display:block;margin-top:16px}
+ .t-tessera.edition-three .section{padding:28px 24px;margin-bottom:16px}
+ .t-tessera.edition-three .section:has(.records>.record:nth-of-type(3)) .records{display:block}
+ .t-signal.edition-three .hero{padding:36px var(--pad) 28px}
+ .t-signal.edition-three .hero-context{display:block}
+ .t-signal.edition-three .contact-links{margin-top:24px}
+ .t-signal.edition-three .record,.t-signal.edition-three .record:has(.record-date:empty){grid-template-columns:30px minmax(0,1fr)!important;gap:10px 14px}
+ .t-signal.edition-three .record-number{font-size:21px}
+ .t-signal.edition-three .record-copy{display:block}
+ .t-signal.edition-three .record-copy .description{margin-top:18px}
+ .t-commonplace.edition-three .section-nav{border-left:0;border-block:1px solid var(--rule);padding:12px 0;margin-top:24px}
+ .t-commonplace.edition-three .section{padding-top:0}
+ .t-commonplace.edition-three .section-heading{display:flex;gap:18px;padding-top:24px;border-top:2px solid var(--ink)}
+ .t-commonplace.edition-three .section-number{margin:0}
+ .t-commonplace.edition-three .records{border-top:0}
+ .t-folio.edition-three .hero{padding-bottom:0;text-align:left}
+ .t-folio.edition-three .headline{margin-inline:0}
+ .t-folio.edition-three .contact-links{justify-content:start}
+ .t-folio.edition-three .section-nav{margin:28px -24px 0;padding:12px 24px;justify-content:start;gap:0 20px}
+ .t-folio.edition-three .section-nav a{padding:10px 0;border:0}
+ .t-folio.edition-three .record{grid-template-columns:32px minmax(0,1fr);gap:10px 16px}
+ .t-folio.edition-three .record-number{font-size:26px}
+ .t-monograph.edition-three .hero{padding:36px var(--pad)}
+ .t-monograph.edition-three .section-nav{margin-top:28px;padding-top:18px;justify-content:start}
+ .t-monograph.edition-three .section{padding:0 0 32px}
+ .t-monograph.edition-three .section-heading{grid-template-columns:48px minmax(0,1fr);gap:18px;padding:26px var(--pad)}
+ .t-monograph.edition-three .section-number{font-size:44px}
+ .t-monograph.edition-three .section-heading h2{font-size:36px!important}
+ .t-monograph.edition-three .records{margin:12px var(--pad) 0}
+ .t-outline.edition-three .section-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:24px;gap:0 20px}
+ .t-outline.edition-three .section-heading{padding:18px 0}
+ .t-outline.edition-three .record,.t-outline.edition-three .record:has(.record-date:empty){grid-template-columns:28px minmax(0,1fr)!important;gap:10px 16px}
+ .t-outline.edition-three .record-number{font-size:24px}
+ .t-outline.edition-three .record-copy{border-left:2px solid var(--accent);padding-left:16px}
+ .t-atelier.edition-three .hero{padding:0}
+ .t-atelier.edition-three .hero-identity{padding:36px var(--pad)}
+ .t-atelier.edition-three .hero-context{margin:0!important;padding:30px var(--pad)}
+ .t-atelier.edition-three .section-nav{padding:14px var(--pad);margin:0}
+ .t-atelier.edition-three .section{padding:32px var(--pad)}
+ .t-atelier.edition-three .records:not(:has(.word-list)){display:block}
+ .t-atelier.edition-three .record+.record{border-top:1px solid var(--rule)}
+ .t-atelier.edition-three .portfolio-footer{padding:32px var(--pad);margin:0}
+}
+@media(max-width:360px){
+ .portfolio.edition-three .hero h1{font-size:54px!important}
+ .portfolio.edition-three.long-name .hero h1{font-size:40px!important}
+ .portfolio.edition-three .headline{font-size:25px!important}
+ .portfolio.edition-three .section-heading h2{font-size:30px!important}
+ .portfolio.edition-three .record h3{font-size:28px!important}
+}

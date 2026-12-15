@@ -1,4 +1,5 @@
 import { normalizeMessages, parseRequestBody } from "./request";
+import { createHmac } from "node:crypto";
 import { GoogleGenAI } from "@google/genai";
 import { createConvexClient, getSocietyById } from "@surreysocieties/admin";
 import { makeFunctionReference } from "convex/server";
@@ -56,6 +57,21 @@ const consumeAssistantRateLimitRef = makeFunctionReference<
   { key: string; serverSecret: string },
   { allowed: boolean; remaining: number; retryAfterSeconds: number }
 >("assistantRateLimits:consume");
+
+const reserve = makeFunctionReference<"mutation", { serverSecret: string; visitor: string }, boolean>(
+  "assistantRateLimits:reserveAttempt"
+);
+
+export async function reserveProviderAttempt(clientKey: string): Promise<boolean> {
+  const serverSecret = process.env.ASSISTANT_RATE_LIMIT_SECRET;
+  if (!serverSecret) return false;
+  try {
+    const visitor = createHmac("sha256", serverSecret).update(clientKey.slice(0, 160)).digest("hex");
+    return (await createConvexClient().mutation(reserve, { serverSecret, visitor })) === true;
+  } catch {
+    return false;
+  }
+}
 
 type GeminiGenerateResult = {
   text?: unknown;
@@ -228,7 +244,7 @@ export async function handleAssistantChatRequest(
   }
 
   const prompt = buildPrompt(societyKey, staticContext, verifiedContext, messages);
-  const aiText = await generateGeminiContent(prompt);
+  const aiText = await generateGeminiContent(prompt, rateLimitKey);
 
   if (!aiText) {
     return jsonResponse({
@@ -290,7 +306,7 @@ function buildVerifiedContext(
   };
 }
 
-async function generateGeminiContent(prompt: string): Promise<string | null> {
+async function generateGeminiContent(prompt: string, clientKey: string): Promise<string | null> {
   const apiKey = env("GEMINI_API_KEY");
   if (!apiKey) return null;
 
@@ -298,8 +314,9 @@ async function generateGeminiContent(prompt: string): Promise<string | null> {
   const fallbackModel = getFallbackModel();
   const maxOutputTokens = getPositiveIntEnv("AI_MAX_OUTPUT_TOKENS", 1024, 2048);
   const timeoutMs = getPositiveIntEnv("AI_TIMEOUT_MS", 8000, 15_000);
-  const ai = new GoogleGenAI({ apiKey }) as unknown as GeminiClient;
+  const ai = new GoogleGenAI({ apiKey, httpOptions: { retryOptions: { attempts: 1 }, timeout: timeoutMs } }) as unknown as GeminiClient;
 
+  if (!(await reserveProviderAttempt(clientKey))) return null;
   const primary = await requestGeminiContent(ai, {
     model,
     prompt,
@@ -308,6 +325,7 @@ async function generateGeminiContent(prompt: string): Promise<string | null> {
   });
   if (primary || fallbackModel === model) return primary;
 
+  if (!(await reserveProviderAttempt(clientKey))) return null;
   return await requestGeminiContent(ai, {
     model: fallbackModel,
     prompt,
@@ -613,7 +631,8 @@ function buildFlexibleFallback(
 function readRateLimitKey(request: Request, societyKey: SocietyKey): string {
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   const realIp = request.headers.get("x-real-ip")?.trim();
-  return `${societyKey}:${forwarded || realIp || "local"}`;
+  const address = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() || forwarded || realIp || "local";
+  return societyKey + ":" + address;
 }
 
 async function allowRequest(key: string): Promise<boolean> {

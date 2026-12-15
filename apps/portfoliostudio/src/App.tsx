@@ -1,5 +1,13 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Link, Route, Routes, useLocation, useParams } from "react-router-dom";
+import {
+  Link,
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  useLocation,
+  useParams,
+} from "react-router-dom";
 import { Header, Loading, Notice } from "./components/ui";
 import { Landing } from "./pages/Landing";
 const Designs = lazy(() =>
@@ -35,7 +43,26 @@ const Admin = lazy(() =>
 );
 import { PortfolioRenderer } from "./portfolio/PortfolioRenderer";
 import { api, message } from "./lib/api";
+import { useAuth } from "./lib/auth";
 import type { PortfolioDocument } from "../shared/portfolio";
+function AccountRequired() {
+  const { user, loading } = useAuth();
+  const location = useLocation();
+  if (loading) return <Loading label="Checking your account…" />;
+  if (!user || user.guest) {
+    const next = location.pathname + location.search + location.hash;
+    const params = new URLSearchParams({ next });
+    const local = /^\/(editor|publish|settings)\/(local_[^/]+)$/.exec(
+      location.pathname,
+    );
+    if (local) {
+      params.set("draft", local[2]);
+      if (local[1] === "publish") params.set("intent", "publish");
+    }
+    return <Navigate to={`/auth?${params}`} replace />;
+  }
+  return <Outlet />;
+}
 function PublicPortfolio() {
   const { slug } = useParams();
   const [portfolio, setPortfolio] = useState<PortfolioDocument | null>(null);
@@ -85,7 +112,7 @@ function Legal({ privacy = false }: { privacy?: boolean }) {
               Your original uploaded CV is read in your browser. Its extracted
               text is only sent to an AI provider when you explicitly include it
               with a request, including when you choose to improve extraction
-              with AI. Unsigned drafts are stored on this device.
+              with AI. Browser recovery copies help protect unsaved edits.
             </p>
             <h2>What is shared</h2>
             <p>
@@ -100,7 +127,19 @@ function Legal({ privacy = false }: { privacy?: boolean }) {
               published pages and website downloads. Editable source downloads
               are private backups and include that information.
             </p>
-            <h2>Account and key security</h2>
+            <h2>Account security</h2>
+            <p>
+              Sign in to create, edit and publish portfolios. Saved portfolios
+              belong to your account and can be accessed from another device by
+              signing in. Published portfolio links are publicly viewable.
+            </p>
+            <p>
+              If you choose Google sign-in, Google shares your name, email
+              address and account identifier with Portfolio Studio. We use these
+              to create or connect your account. We do not request access to
+              your Gmail or Google Drive. Google’s sign-in service loads on the
+              sign-in page when this option is enabled.
+            </p>
             <p>
               Passwords are stored as salted hashes. Personal API keys are
               encrypted on the server and never included in exports. Session
@@ -189,20 +228,22 @@ export function App() {
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/designs" element={<Designs />} />
-          <Route path="/new" element={<Onboarding />} />
+          <Route element={<AccountRequired />}>
+            <Route path="/new" element={<Onboarding />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route
+              path="/editor/:id"
+              element={<Editor key={location.pathname} />}
+            />
+            <Route
+              path="/publish/:id"
+              element={<Publish key={location.pathname} />}
+            />
+            <Route path="/settings/:id" element={<Settings />} />
+            <Route path="/admin" element={<Admin />} />
+            <Route path="/admin/setup" element={<AdminSetup />} />
+          </Route>
           <Route path="/auth" element={<Auth />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route
-            path="/editor/:id"
-            element={<Editor key={location.pathname} />}
-          />
-          <Route
-            path="/publish/:id"
-            element={<Publish key={location.pathname} />}
-          />
-          <Route path="/settings/:id" element={<Settings />} />
-          <Route path="/admin" element={<Admin />} />
-          <Route path="/admin/setup" element={<AdminSetup />} />
           <Route path="/p/:slug" element={<PublicPortfolio />} />
           <Route path="/privacy" element={<Legal privacy />} />
           <Route path="/terms" element={<Legal />} />

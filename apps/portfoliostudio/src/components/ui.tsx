@@ -9,11 +9,13 @@ import {
 } from "@phosphor-icons/react";
 import { useAuth } from "../lib/auth";
 import { PortfolioRenderer } from "../portfolio/PortfolioRenderer";
+import { createPortal } from "react-dom";
+import portfolioCss from "../portfolio/styles";
 import type { PortfolioDocument } from "../../shared/portfolio";
 export function Brand() {
   return (
     <Link to="/" className="brand" aria-label="Portfolio Studio home">
-      <img src="/brand/ai-monogram.png" alt="" />
+      <img src="/brand/ai-monogram-transparent.png" alt="" />
       <span>Portfolio Studio</span>
     </Link>
   );
@@ -28,7 +30,9 @@ export function Header({ children }: { children?: ReactNode }) {
         {children || (
           <>
             <Link to="/designs">Explore designs</Link>
-            <a href="https://surreyaisociety.org/resources">Society resources</a>
+            <a href="https://surreyaisociety.org/resources">
+              Society resources
+            </a>
             {user ? (
               <>
                 <Link to="/dashboard">My portfolios</Link>
@@ -145,13 +149,19 @@ export function Modal({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
+    const previousFocus = document.activeElement;
     dialog.current?.showModal();
     const el = dialog.current;
-    return () => el?.close();
+    return () => {
+      el?.close();
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected)
+        previousFocus.focus();
+    };
   }, []);
   return (
     <dialog
       ref={dialog}
+      aria-label={title}
       className={`modal ${wide ? "wide" : ""}`}
       onCancel={(e) => {
         e.preventDefault();
@@ -184,6 +194,8 @@ export function PortfolioThumbnail({
 }) {
   const outer = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(360);
+  const [body, setBody] = useState<HTMLElement | null>(null);
+  const frame = useRef<HTMLIFrameElement>(null);
   useEffect(() => {
     const el = outer.current;
     if (!el) return;
@@ -200,16 +212,32 @@ export function PortfolioThumbnail({
       style={{ height, background: document.theme.background }}
       aria-hidden="true"
     >
-      <div
-        inert
+      <iframe
+        ref={frame}
+        title="Design thumbnail"
+        tabIndex={-1}
+        loading="lazy"
+        onLoad={() => setBody(frame.current?.contentDocument?.body || null)}
+        srcDoc={
+          '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/portfolio-fonts.css"></head><body style="margin:0"></body></html>'
+        }
         style={{
           width: 1140,
+          height: Math.max(1000, height / Math.max(width / 1140, 0.1)),
+          border: 0,
+          pointerEvents: "none",
           transform: `scale(${width / 1140})`,
           transformOrigin: "top left",
         }}
-      >
-        <PortfolioRenderer document={document} preview />
-      </div>
+      />
+      {body &&
+        createPortal(
+          <>
+            <style>{portfolioCss}</style>
+            <PortfolioRenderer document={document} preview />
+          </>,
+          body,
+        )}
     </div>
   );
 }

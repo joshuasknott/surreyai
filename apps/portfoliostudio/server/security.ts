@@ -174,7 +174,7 @@ export function validEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254;
 }
 export function validPassword(password: string): boolean {
-  return password.length >= 12 && password.length <= 200;
+  return password.length >= 8 && password.length <= 200;
 }
 export function cookie(
   name: string,

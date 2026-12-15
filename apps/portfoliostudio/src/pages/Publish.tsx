@@ -6,7 +6,6 @@ import {
   DownloadSimple,
   Globe,
   Link as LinkIcon,
-  LockKey,
   Package,
   UploadSimple,
   WarningCircle,
@@ -92,7 +91,7 @@ export function Publish() {
     (project?.publishedAt && project.slug
       ? `${window.location.origin}/p/${project.slug}`
       : "");
-  const canPublish = Boolean(project && user);
+  const canPublish = Boolean(project);
   useEffect(() => {
     let active = true;
     void loadProject(id)
@@ -151,13 +150,17 @@ export function Publish() {
     };
   }, [project?.id, user?.id, advancedOpen]);
   const publish = async () => {
-    if (!project || !canPublish) return;
+    if (!project || !canPublish || busy) return;
     setBusy(true);
     setError("");
     setNotice("");
     let target = project;
     let migrationNotice = "";
     try {
+      if (!user || user.guest) {
+        navigate(`/auth?draft=${project.id}&intent=publish`);
+        return;
+      }
       if (project.id.startsWith("local_")) {
         const saved = await saveDraftToAccount(project);
         target = saved.project;
@@ -337,7 +340,6 @@ export function Publish() {
         </Link>
         <WorkshopSteps current="publish" projectId={id} />
         <div className="page-intro publish-intro">
-          <span className="eyebrow">READY WHEN YOU ARE</span>
           <h1>Publish your portfolio.</h1>
           <p>Share your work with a link. Update it whenever you like.</p>
         </div>
@@ -374,21 +376,6 @@ export function Publish() {
                       ? "Your link stays the same whenever you publish changes."
                       : "Portfolio Studio will assign a secure public address for you automatically. No hosting account or setup is needed."}
                   </p>
-                  {project.id.startsWith("local_") && !user && (
-                    <div className="publish-account-note">
-                      <LockKey size={18} />
-                      <span>
-                        Create a free Studio account to save your work and
-                        publish.
-                      </span>
-                      <Link
-                        className="button primary publish-primary-action"
-                        to={`/auth?mode=signup&draft=${project.id}&intent=publish`}
-                      >
-                        Save &amp; publish <span aria-hidden="true">↗</span>
-                      </Link>
-                    </div>
-                  )}
                   {error && <Notice>{error}</Notice>}
                   {notice && <Notice success>{notice}</Notice>}
                   {project.publishedAt && publicUrl ? (
@@ -413,7 +400,7 @@ export function Publish() {
                         </button>
                       </div>
                     </div>
-                  ) : user ? (
+                  ) : (
                     <button
                       className="button primary publish-primary-action"
                       disabled={!canPublish || busy}
@@ -426,7 +413,7 @@ export function Publish() {
                         : "Publish portfolio"}{" "}
                       <Globe />
                     </button>
-                  ) : null}
+                  )}
                   {project.publishedAt && (
                     <button
                       className="button primary publish-primary-action"
@@ -515,7 +502,6 @@ export function Publish() {
                       <Package size={22} />
                     </div>
                     <div>
-                      <span className="eyebrow">TAKE IT WITH YOU</span>
                       <h2>Export your website</h2>
                       <p className="card-lead">
                         Download a complete static copy with local images,

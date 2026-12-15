@@ -7,6 +7,7 @@ import {
 import {
   studentProfileSchema,
   type StudentProfile,
+  type CvImportReview,
 } from "../../shared/student";
 import { extractStudentProfile } from "../../shared/student-import";
 import {
@@ -15,7 +16,9 @@ import {
   switchPortfolioDesign,
 } from "../data/personalize";
 import { templates } from "../data/templates";
-import { readCv } from "../lib/import";
+import { readCvWithReview } from "../lib/import";
+import { mergeCvImport } from "../../shared/student-review";
+import { CvImportChanges, CvImportSummary } from "./CvImportReview";
 import { message } from "../lib/api";
 import { DesignGallery } from "../pages/Designs";
 import { StudentDetails } from "./StudentDetails";
@@ -36,7 +39,7 @@ export function PortfolioDesignDialog({
   return (
     <Modal title="Find your next look" wide onClose={onClose}>
       <p className="content-dialog-intro">
-        Explore all ten designs with your current writing and images. Your
+        Explore all twelve designs with your current writing and images. Your
         sections and edits stay with you.
       </p>
       <DesignGallery
@@ -62,10 +65,12 @@ export function PortfolioDesignDialog({
 
 export function PortfolioInformationDialog({
   document,
+  projectId,
   onApply,
   onClose,
 }: {
   document: PortfolioDocument;
+  projectId: string;
   onApply: (document: PortfolioDocument, conflicts: string[]) => void;
   onClose: () => void;
 }) {
@@ -74,20 +79,45 @@ export function PortfolioInformationDialog({
   );
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
   const [warnings, setWarnings] = useState<string[]>([]);
+  const [baseline, setBaseline] = useState(value);
+  const [review, setReview] = useState<CvImportReview>();
+  const [pending, setPending] = useState<{
+    extraction: ReturnType<typeof extractStudentProfile>;
+    merged: ReturnType<typeof mergeCvImport>;
+    warnings: string[];
+  } | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const merged = useMemo(() => {
     const valid = studentProfileSchema.safeParse(value);
     return valid.success ? mergeStudentProfile(document, valid.data) : null;
   }, [document, value]);
   const importCv = async (file?: File) => {
-    if (!file || busy) return;
+    if (!file || busy || photoBusy) return;
     setBusy(true);
     setError("");
     try {
-      const result = extractStudentProfile(await readCv(file));
-      setValue(result.profile);
-      setWarnings(result.warnings);
+      const source = await readCvWithReview(file);
+      const extraction = extractStudentProfile(source.text);
+      const combined = mergeCvImport(value, baseline, extraction.profile);
+      const importedWarnings = [...source.warnings, ...extraction.warnings];
+      if (combined.preserved.length)
+        setPending({
+          extraction,
+          merged: combined,
+          warnings: importedWarnings,
+        });
+      else {
+        setValue(combined.profile);
+        setBaseline(extraction.profile);
+        setReview({
+          ...extraction.review,
+          needsReview:
+            extraction.review.needsReview || source.warnings.length > 0,
+        });
+        setWarnings(importedWarnings);
+      }
     } catch (err) {
       setError(message(err));
     } finally {
@@ -95,6 +125,28 @@ export function PortfolioInformationDialog({
       if (fileInput.current) fileInput.current.value = "";
     }
   };
+  if (pending)
+    return (
+      <Modal
+        title="Review imported changes"
+        wide
+        onClose={() => setPending(null)}
+      >
+        <CvImportChanges
+          embedded
+          result={pending.merged}
+          incoming={pending.extraction.profile}
+          onClose={() => setPending(null)}
+          onApply={(profile) => {
+            setValue(profile);
+            setBaseline(pending.extraction.profile);
+            setReview(pending.extraction.review);
+            setWarnings(pending.warnings);
+            setPending(null);
+          }}
+        />
+      </Modal>
+    );
   return (
     <Modal title="Your information" wide onClose={onClose}>
       <div className="information-dialog">
@@ -105,7 +157,7 @@ export function PortfolioInformationDialog({
         </p>
         <button
           className="button secondary small"
-          disabled={busy}
+          disabled={busy || photoBusy}
           onClick={() => fileInput.current?.click()}
         >
           <UploadSimple />
@@ -130,7 +182,22 @@ export function PortfolioInformationDialog({
             </ul>
           </div>
         )}
-        <StudentDetails value={value} onChange={setValue} />
+        {review && (
+          <CvImportSummary
+            review={review}
+            value={value}
+            onChange={setValue}
+            onReviewChange={setReview}
+            disabled={busy || photoBusy}
+          />
+        )}
+        <StudentDetails
+          value={value}
+          onChange={setValue}
+          projectId={projectId}
+          disabled={busy}
+          onBusyChange={setPhotoBusy}
+        />
         {merged && merged.conflicts.length > 0 && (
           <div className="information-notes">
             <strong>Your edited writing will stay as it is</strong>
@@ -152,7 +219,7 @@ export function PortfolioInformationDialog({
         </button>
         <button
           className="button primary"
-          disabled={busy || !value.name.trim()}
+          disabled={busy || photoBusy || !value.name.trim()}
           onClick={() => {
             if (!merged) {
               setError("Check the details and links before saving.");

@@ -3,10 +3,12 @@ import { spawn } from "node:child_process";
 import { resolve } from "node:path";
 
 const projectRoot = resolve(import.meta.dirname, "..");
-const runtimeDir = resolve(projectRoot, "output/e2e-runtime");
-const distDir = resolve(projectRoot, "dist");
+const runtimeDir = resolve(projectRoot, process.env.PORTFOLIO_TEST_RUNTIME || "output/e2e-runtime");
+const port = process.env.PORTFOLIO_TEST_PORT || "8788";
+const origin = `http://127.0.0.1:${port}`;
+const distDir = resolve(projectRoot, process.env.PORTFOLIO_TEST_DIST || "dist");
 const siteDir = resolve(runtimeDir, "site");
-const persistDir = resolve(projectRoot, "output/e2e-db");
+const persistDir = resolve(projectRoot, process.env.PORTFOLIO_TEST_DB || "output/e2e-db");
 const sourceConfig = resolve(projectRoot, "wrangler.test.json");
 const runtimeConfig = resolve(runtimeDir, "wrangler.jsonc");
 const runtimePackage = resolve(runtimeDir, "package.json");
@@ -21,11 +23,12 @@ await cp(distDir, siteDir, { recursive: true, force: true });
 await writeFile(runtimePackage, '{"private":true,"type":"module"}\n', "utf8");
 await writeFile(
   runtimeDevVars,
-  "APP_ORIGIN=http://127.0.0.1:8788\nPUBLIC_APP_URL=http://127.0.0.1:8788\nADMIN_USER_IDS=\n",
+  `APP_ORIGIN=${origin}\nPUBLIC_APP_URL=${origin}\nADMIN_USER_IDS=\n`,
   "utf8",
 );
 const config = JSON.parse(await readFile(sourceConfig, "utf8"));
 config.pages_build_output_dir = "./site";
+config.vars = { ...config.vars, APP_ORIGIN: origin, PUBLIC_APP_URL: origin };
 await writeFile(runtimeConfig, `${JSON.stringify(config, null, 2)}\n`, "utf8");
 
 const child = spawn(
@@ -36,13 +39,13 @@ const child = spawn(
     "dev",
     "site",
     "--port",
-    "8788",
+    port,
     "--persist-to",
     persistDir,
     "--binding",
-    "APP_ORIGIN=http://127.0.0.1:8788",
+    `APP_ORIGIN=${origin}`,
     "--binding",
-    "PUBLIC_APP_URL=http://127.0.0.1:8788",
+    `PUBLIC_APP_URL=${origin}`,
     "--binding",
     "ADMIN_USER_IDS=",
   ],

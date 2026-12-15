@@ -75,3 +75,43 @@ function limit(value: string, maxLength: number): string {
   const text = value.trim();
   return text.length <= maxLength ? text : text.slice(0, maxLength).trimEnd();
 }
+
+// One atomic reservation per provider attempt, including fallback models.
+// Bound starts in each rolling 30s interval as well as total attempts per UTC day.
+export const reserveAttempt = mutation({
+  args: { serverSecret: v.string(), visitor: v.string() },
+  returns: v.boolean(),
+  handler: async (ctx, { serverSecret, visitor }) => {
+    requireServerSecret(serverSecret);
+    if (!/^[a-f0-9]{64}$/.test(visitor)) return false;
+    const now = Date.now();
+    const day = 86_400_000;
+    const raw = process.env.SOCIETY_AI_ATTEMPTS_PER_DAY ?? "120";
+    if (!/^\d{1,5}$/.test(raw) || Number(raw) === 0) return false;
+    const deadline = (Math.floor(now / day) + 1) * day;
+    const lookup = (key: string) => ctx.db.query("agentRateLimits")
+      .withIndex("by_scope_and_key", q => q.eq("scope", "provider").eq("key", key)).unique();
+    const daily = await lookup("daily");
+    const count = daily && daily.resetAt > now ? daily.count : 0;
+    if (count >= Number(raw)) return false;
+    // Fixed pool of expiring slots bounds both starts and long calls without a release race.
+    const slots = await ctx.db.query("agentRateLimits")
+      .withIndex("by_scope_and_key", q => q.eq("scope", "providerSlots")).take(12);
+    const free = slots.find(row => row.resetAt <= now);
+    if (!free && slots.length >= 12) return false;
+    const client = await lookup(visitor);
+    const active = client && client.resetAt > now;
+    const used = active ? client.count : 0;
+    if (used >= 12) return false;
+    const slot = { resetAt: now + 30_000, updatedAt: now, count: 1 };
+    if (free) await ctx.db.patch(free._id, slot);
+    else await ctx.db.insert("agentRateLimits", { scope: "providerSlots", key: String(slots.length), ...slot });
+    const globalUpdate = { count: count + 1, resetAt: deadline, updatedAt: now };
+    if (daily) await ctx.db.patch(daily._id, globalUpdate);
+    else await ctx.db.insert("agentRateLimits", { scope: "provider", key: "daily", ...globalUpdate });
+    const next = { count: used + 1, resetAt: active ? client.resetAt : now + 60_000, updatedAt: now };
+    if (client) await ctx.db.patch(client._id, next);
+    else await ctx.db.insert("agentRateLimits", { scope: "provider", key: visitor, ...next });
+    return true;
+  },
+});

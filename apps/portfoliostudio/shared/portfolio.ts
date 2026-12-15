@@ -94,6 +94,26 @@ export const sectionStyleSchema = z.object({
   imageWidth: z.number().min(20).max(80).default(50),
   headingSize: z.number().min(24).max(160).optional(),
 });
+export const elementPlacementSchema = z.object({
+  x: z.number().min(-2000).max(2000).optional(),
+  y: z.number().min(-10000).max(10000).optional(),
+  width: z.number().min(24).max(2000).optional(),
+  height: z.number().min(20).max(4000).optional(),
+  viewport: z.number().min(280).max(2000).optional(),
+  fontSize: z.number().min(12).max(240).optional(),
+  fontFamily: z.enum(fontNames).optional(),
+  fontWeight: z.number().int().min(300).max(800).optional(),
+  color: color.optional(),
+  align: z.enum(["left", "center", "right"]).optional(),
+  textTransform: z.enum(["none", "uppercase", "lowercase"]).optional(),
+  lineHeight: z.number().min(0.8).max(3).optional(),
+  letterSpacing: z.number().min(-10).max(30).optional(),
+  layer: z.number().int().min(0).max(100).optional(),
+});
+export const elementPresentationSchema = z.object({
+  desktop: elementPlacementSchema.optional(),
+  mobile: elementPlacementSchema.optional(),
+});
 export const sectionSchema = z.object({
   id: z.string().max(80),
   type: z.enum(sectionTypes),
@@ -107,8 +127,16 @@ export const sectionSchema = z.object({
   visible: z.boolean().default(true),
   style: sectionStyleSchema,
   items: z.array(itemSchema).max(40).default([]),
+  initialItemCount: z.number().int().min(1).max(40).optional(),
   buttonLabel: z.string().max(80).default(""),
   buttonUrl: safeUrl.default(""),
+  elementStyles: z
+    .record(z.string().max(200), elementPresentationSchema)
+    .refine(
+      (value) => Object.keys(value).length <= 320,
+      "Too many canvas elements.",
+    )
+    .optional(),
 });
 export const themeSchema = z.object({
   background: color,
@@ -126,6 +154,8 @@ export const themeSchema = z.object({
   navigation: z
     .enum(["minimal", "centered", "split", "sidebar"])
     .default("minimal"),
+  showHeader: z.boolean().optional(),
+  showSectionLinks: z.boolean().optional(),
 });
 export const portfolioSchema = z.object({
   version: z.literal(1),
@@ -155,6 +185,8 @@ export type PortfolioItem = z.infer<typeof itemSchema>;
 export type PortfolioTheme = z.infer<typeof themeSchema>;
 export type SectionType = (typeof sectionTypes)[number];
 export type SectionLayout = (typeof sectionLayouts)[number];
+export type ElementPlacement = z.infer<typeof elementPlacementSchema>;
+export type ElementPresentation = z.infer<typeof elementPresentationSchema>;
 export interface PortfolioTemplate {
   id: string;
   name: string;
@@ -175,6 +207,7 @@ export interface User {
   email: string;
   name: string;
   isAdmin: boolean;
+  guest?: boolean;
 }
 export interface Project {
   id: string;

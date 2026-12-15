@@ -16,7 +16,7 @@ export const POST: APIRoute = async ({ request, url, clientAddress }) => {
   try { const body = JSON.parse(raw); email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''; }
   catch { return json({ error: 'Enter a valid email address.' }, 400); }
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'Enter a valid email address.' }, 400);
-  const secret = process.env.PLANNER_SIGN_IN_SECRET || import.meta.env.PLANNER_SIGN_IN_SECRET;
+  const secret = process.env.PLANNER_SIGN_IN_SECRET;
   if (!secret || secret.length < 32) return json({ error: 'Sign-in is temporarily unavailable. Please try again later.' }, 503);
   try {
     // Retain no raw IP address in the rate-limit records.

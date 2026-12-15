@@ -1,7 +1,8 @@
 import { test, expect, request as requestFactory } from "@playwright/test";
 import { templates } from "../../src/data/templates";
+import { createPersonalizedPortfolio, studentFromDocument } from "../../src/data/personalize";
 
-const origin = "http://127.0.0.1:8788";
+const origin = `http://127.0.0.1:${process.env.PORTFOLIO_TEST_PORT || "8788"}`;
 const authHeaders = { Origin: origin, "Content-Type": "application/json" };
 
 async function mapBounded<T, R>(
@@ -30,7 +31,7 @@ async function mapBounded<T, R>(
   return results;
 }
 
-test("70 independent users sustain concurrent authenticated reads and saves", async () => {
+test("70 same-network users sign up, save, publish and republish concurrently", async () => {
   test.setTimeout(180_000);
   const indexes = Array.from({ length: 70 }, (_, index) => index);
   type Session = {
@@ -39,7 +40,7 @@ test("70 independent users sustain concurrent authenticated reads and saves", as
     csrf: string;
   };
   const sessions: Session[] = [];
-  const setup = await mapBounded(indexes, 5, async (index) => {
+  const setup = await mapBounded(indexes, 70, async (index) => {
     const context = await requestFactory.newContext({ baseURL: origin });
     try {
       const email = `load-qa-${Date.now()}-${index}@example.com`;
@@ -54,9 +55,12 @@ test("70 independent users sustain concurrent authenticated reads and saves", as
         state.cookies.find((cookie) => cookie.name === "ps_csrf")?.value || "",
       );
       expect(csrf).toBeTruthy();
-      const document = structuredClone(templates[0].document);
+      const document = createPersonalizedPortfolio(templates[0].id, {
+        ...studentFromDocument(templates[0].document), name: "Workshop Student",
+      });
       document.name = `Load QA portfolio ${index}`;
-      document.profile.name = `Load QA ${index}`;
+      // All students share a name to exercise automatic address collisions.
+      document.profile.name = "Workshop Student";
       const created = await context.post("/api/projects", {
         headers: { ...authHeaders, "X-Portfolio-CSRF": csrf },
         data: { name: document.name, document, aiMode: "society" },
@@ -153,6 +157,61 @@ test("70 independent users sustain concurrent authenticated reads and saves", as
     expect(readFailures).toBe(0);
     expect(saveFailures).toBe(0);
     expect(readP95).toBeLessThan(5_000);
+    const urls = await Promise.all(
+      sessions.map(async (session) => {
+        const headers = { ...authHeaders, "X-Portfolio-CSRF": session.csrf };
+        const current = await session.context.get(
+          `/api/projects/${session.projectId}`,
+        );
+        let project = (await current.json()).project;
+        // Same display name intentionally retained at publication time.
+        project.document.profile.name = "Workshop Student";
+        const save = await session.context.patch(
+          `/api/projects/${session.projectId}`,
+          {
+            headers,
+            data: {
+              document: project.document,
+              expectedRevision: project.revision,
+            },
+          },
+        );
+        expect(save.ok()).toBeTruthy();
+        project = (await save.json()).project;
+        const data = { expectedRevision: project.revision };
+        const published = await session.context.post(
+          `/api/projects/${session.projectId}/publish`,
+          { headers, data },
+        );
+        expect(published.ok(), await published.text()).toBeTruthy();
+        const first = await published.json();
+        const replay = await session.context.post(
+          `/api/projects/${session.projectId}/publish`,
+          { headers, data },
+        );
+        expect(replay.ok()).toBeTruthy();
+        expect((await replay.json()).project.revision).toBe(
+          first.project.revision,
+        );
+        const publicPage = await fetch(first.publicUrl);
+        expect(publicPage.ok).toBeTruthy();
+        expect(await publicPage.text()).toContain("Workshop Student");
+        const republished = await session.context.post(
+          `/api/projects/${session.projectId}/publish`,
+          {
+            headers,
+            data: { expectedRevision: first.project.revision },
+          },
+        );
+        expect(republished.ok()).toBeTruthy();
+        expect((await republished.json()).publicUrl).toBe(first.publicUrl);
+        return first.publicUrl;
+      }),
+    );
+    expect(new Set(urls).size).toBe(70);
+    console.log(
+      "70-user-workshop signup=70 save=70 publish=70 replay=70 republish=70 uniqueUrls=70",
+    );
   } finally {
     await mapBounded(sessions, 5, async (session) => {
       await session.context
