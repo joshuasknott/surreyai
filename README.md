@@ -1,8 +1,8 @@
-# Surrey AI
+# ![Surrey AI — University of Surrey · AI Society](.github/readme-cover.svg)
 
-Surrey AI Society’s website, private committee planner, resources hub, Portfolio Studio and Surrey AI Hack source live in this repository. Each application keeps its own runtime and data boundary so the source can be maintained together without moving accounts, databases or published sites.
+The Surrey AI Society keeps its public website, committee planner, student tools and hackathon projects here. Each application has its own deployment and data store.
 
-Live surfaces:
+**Visit the projects**
 
 - [Surrey AI Society](https://surreyaisociety.org) — the public Astro site and private `/committee/planner` route.
 - [Surrey AI Hack](https://surreyaisociety.org/hack) — dedicated event section; the event website remains at [its existing origin](https://surrey-ai-hack-2027.vercel.app).
@@ -10,6 +10,8 @@ Live surfaces:
 - [Portfolio Studio](https://portfolio-studio-1uu.pages.dev) — the independently hosted portfolio builder.
 
 The existing production origins, planner Convex data, Portfolio Studio D1 database, authentication sessions and published portfolio addresses remain owned by their respective deployments. A source import does not recreate or migrate those services.
+
+[Repository map](#repository-map) · [Local setup](#local-setup) · [Checks](#checks) · [Deployment boundaries](#deployment-boundaries)
 
 ## Repository map
 
