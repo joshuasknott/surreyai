@@ -98,14 +98,16 @@ const teams = [
       {teams.map(team => <article class="flow-team">
         <h3><span class="flow-team__icon"><team.icon size={20} aria-hidden="true" /></span><span>{team.role}</span></h3>
         <ul>
-          {team.members.map(member => <li>
-            {linkedInProfiles.has(member.name)
-              ? <a class="flow-committee__profile" href={linkedInProfiles.get(member.name)} target="_blank" rel="noopener noreferrer" aria-label={`${member.name} on LinkedIn (opens in a new tab)`}>
-                  <Image class="flow-committee__portrait" src={member.portrait} width={360} height={360} alt="" loading="lazy" decoding="async" />
-                <span class="flow-committee__linkedin" aria-hidden="true"><SocialIcon name="linkedin" /></span></a>
-              : <Image class="flow-committee__portrait" src={member.portrait} width={360} height={360} alt="" loading="lazy" decoding="async" />}
-            <span>{member.name}</span>
-          </li>)}
+          {team.members.map(member => {
+            const portrait = <img class="flow-committee__portrait" src={member.portrait.src} width={80} height={80} alt="" loading="lazy" decoding="async" />;
+            return <li>
+              {linkedInProfiles.has(member.name)
+                ? <a class="flow-committee__profile" href={linkedInProfiles.get(member.name)} target="_blank" rel="noopener noreferrer" aria-label={`${member.name} on LinkedIn (opens in a new tab)`}>
+                    {portrait}<span class="flow-committee__linkedin" aria-hidden="true"><SocialIcon name="linkedin" /></span></a>
+                : portrait}
+              <span>{member.name}</span>
+            </li>;
+          })}
         </ul>
       </article>)}
     </div>
