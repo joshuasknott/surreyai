@@ -31,6 +31,8 @@ export function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [menu, setMenu] = useState("");
+  const menuWrap = useRef<HTMLDivElement>(null);
+  const menuTrigger = useRef<HTMLButtonElement>(null);
   const [deleting, setDeleting] = useState<Project | null>(null);
   const [busy, setBusy] = useState(false);
   const refresh = async () => {
@@ -52,6 +54,32 @@ export function Dashboard() {
   useEffect(() => {
     if (!authLoading) void refresh();
   }, [user, authLoading]);
+  useEffect(() => {
+    if (!menu) return;
+
+    function closeOnOutsideClick(event: MouseEvent) {
+      if (
+        menuWrap.current &&
+        event.target instanceof Node &&
+        !menuWrap.current.contains(event.target)
+      ) {
+        setMenu("");
+      }
+    }
+
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setMenu("");
+      menuTrigger.current?.focus();
+    }
+
+    document.addEventListener("click", closeOnOutsideClick, true);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("click", closeOnOutsideClick, true);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [menu]);
   const duplicate = async (project: Project) => {
     setMenu("");
     try {
@@ -167,9 +195,13 @@ export function Dashboard() {
                       </span>
                     </p>
                   </div>
-                  <div className="menu-wrap">
+                  <div
+                    className="menu-wrap"
+                    ref={menu === project.id ? menuWrap : null}
+                  >
                     <button
                       className="icon-button"
+                      ref={menu === project.id ? menuTrigger : null}
                       aria-label={`Options for ${project.name}`}
                       aria-expanded={menu === project.id}
                       onClick={() =>
