@@ -178,7 +178,17 @@
  .ai-curious-home .flow-contact__intro > img { width:180px; height:100px; margin:10px auto 0; }
  .ai-curious-home .flow-contact .community-socials { grid-template-columns:1fr 1fr; gap:10px; }
  .ai-curious-home .flow-contact .community-socials a { padding:12px; font-size:14px; }
- .ai-curious-home .flow-footer > .flow-footer__inner { width:calc(100% - 40px); padding:0 0 50px; }
+ .ai-curious-home .flow-footer > .flow-footer__inner { width:calc(100% - 40px); padding:0; }
+ /* Keep the launcher in the footer's reserved space, clear of scrolling links. */
+ .ai-curious-home [data-assistant-widget] {
+   position:relative;
+   inset:auto;
+   display:flex;
+   justify-content:flex-end;
+   padding:0 20px max(16px, env(safe-area-inset-bottom));
+   background:var(--flow-ink);
+ }
+ .ai-curious-home [data-assistant-widget] .assistant-panel { bottom:calc(60px + max(16px, env(safe-area-inset-bottom))); }
  .ai-curious-home .flow-footer nav { gap:18px; }
 }
 @media (max-width:480px) {
