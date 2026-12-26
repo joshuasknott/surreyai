@@ -300,6 +300,20 @@ test("editor replaces only selected text with plain text in an inline paragraph"
   await expect(paragraph.locator("*")).toHaveCount(0);
 });
 
+test("publish opens a read-only preview and returns to editing", async ({ page }) => {
+  const { id, canvas } = await completeManualOnboarding(page);
+  await page.goto(`/publish/${id}`);
+  const thumbnail = page.locator(".publish-preview .portfolio-thumbnail");
+  await expect(thumbnail.locator("h1")).toHaveText("Software engineering student");
+  await expect(thumbnail.locator("[inert]")).toHaveCount(1);
+  await page.getByRole("link", { name: "Open full preview in editor" }).click();
+  const preview = page.frameLocator('iframe[title="Portfolio preview"]');
+  await expect(preview.getByRole("heading", { name: "Software engineering student" })).toBeVisible();
+  await expect(preview.locator('[contenteditable="true"]')).toHaveCount(0);
+  await page.getByRole("button", { name: "Back to editor" }).click();
+  await expect(canvas.locator('h1[contenteditable="true"]')).toBeVisible();
+});
+
 test("editor mobile preview and local website exports work", async ({
   page,
 }, testInfo) => {
