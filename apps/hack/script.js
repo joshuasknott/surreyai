@@ -72,18 +72,23 @@
       const result = await response.json().catch(() => null);
       if (!response.ok || result?.ok !== true) {
         if (result?.saved === true && result?.notificationPending === true) {
-          throw new Error('Your interest is saved. We couldn’t notify the society yet—please try again in a moment. You won’t be added twice.');
+          showError('Your interest is saved. We couldn’t notify the society yet—please try again in a moment. You won’t be added twice.');
+          return;
         }
-        throw new Error(response.status === 429 ? 'Please wait a minute, then try again.' : 'We couldn’t save your interest. Please try again, or email the society below.');
+        showError(response.status === 429 ? 'Please wait a minute, then try again.' : 'We couldn’t save your interest. Please try again, or email the society below.');
+        return;
       }
       form.hidden = true;
       status.hidden = false;
       status.focus();
-    } catch (failure) {
-      showError(failure.name === 'AbortError' ? 'We couldn’t confirm your signup. Please try again; you won’t be added twice.' : failure.message === 'Failed to fetch' ? 'You appear to be offline. Check your connection and try again.' : failure.message);
+    } catch {
+      showError(controller.signal.aborted
+        ? 'We couldn’t confirm your signup. Please try again. You won’t be added twice.'
+        : 'We couldn’t connect. Check your connection and try again.');
     } finally {
       clearTimeout(timeout);
       setSaving(false);
+      if (!error.hidden) button.focus();
     }
   });
 })();

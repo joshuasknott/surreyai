@@ -22,12 +22,6 @@ import {
   retainedDraftNotice,
   saveDraftToAccount,
 } from "../lib/api";
-import {
-  downloadExport,
-  exportFilename,
-  exportPortfolioSite,
-  exportPortfolioSource,
-} from "../lib/export";
 import { useAuth } from "../lib/auth";
 import type { Project } from "../../shared/portfolio";
 import "./settings.css";
@@ -227,6 +221,12 @@ export function Publish() {
     setBusy(true);
     setError("");
     try {
+      const {
+        downloadExport,
+        exportFilename,
+        exportPortfolioSite,
+        exportPortfolioSource,
+      } = await import("../lib/export");
       const blob = source
         ? await exportPortfolioSource(project.document)
         : await exportPortfolioSite(project.document);

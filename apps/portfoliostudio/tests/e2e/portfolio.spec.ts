@@ -1,5 +1,6 @@
 import { test, expect, type Page, type TestInfo } from "@playwright/test";
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
+import JSZip from "jszip";
 
 test.describe("Retina public branding", () => {
   test.use({ deviceScaleFactor: 2 });
@@ -50,6 +51,30 @@ async function completeManualOnboarding(page: Page, name = "Jordan Lee") {
     canvas.getByRole("heading", { name: "Software engineering student" }),
   ).toBeVisible();
   return { canvas, id: page.url().split("/").pop()! };
+}
+
+for (const dismissWith of ["an outside click", "Escape"]) {
+  test(`Dashboard options close with ${dismissWith}`, async ({ page }) => {
+    await completeManualOnboarding(page);
+    await page.goto("/dashboard");
+
+    const trigger = page.getByRole("button", { name: "Options for Jordan Lee" });
+    const settings = page.getByRole("link", { name: "Settings", exact: true });
+    await trigger.click();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(settings).toBeVisible();
+
+    if (dismissWith === "Escape") {
+      await settings.focus();
+      await page.keyboard.press("Escape");
+    } else {
+      await page.getByRole("heading", { level: 1 }).click();
+    }
+
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(settings).toBeHidden();
+    if (dismissWith === "Escape") await expect(trigger).toBeFocused();
+  });
 }
 
 test("landing page exposes all ten designs and remains usable on mobile", async ({
@@ -221,6 +246,74 @@ test("editor supports direct edits, style changes, sections and undo", async ({
   await expect(experienceRow).not.toHaveClass(/hidden-section/);
 });
 
+test("editor pastes at the caret in an inline heading", async ({ page }) => {
+  const { canvas } = await completeManualOnboarding(page);
+  const title = canvas.locator('h1[contenteditable="true"]');
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.evaluate(() => navigator.clipboard.writeText("creative "));
+  await title.focus();
+  await title.evaluate((element) => {
+    element.ownerDocument
+      .getSelection()!
+      .collapse(element.firstChild!, "Software ".length);
+  });
+  await page.keyboard.press("Control+V");
+  await expect(title).toHaveText("Software creative engineering student");
+  await page.keyboard.insertText("and ");
+  await title.blur();
+  await page.reload();
+  await expect(title).toHaveText("Software creative and engineering student");
+});
+
+test("editor replaces only selected text with plain text in an inline paragraph", async ({
+  page,
+}) => {
+  const { canvas } = await completeManualOnboarding(page);
+  const paragraph = canvas.locator(
+    '.pf-hero-copy p[data-field="body"][contenteditable="true"]',
+  );
+  await expect(paragraph).toHaveText(
+    "I build clear tools for people who are learning.",
+  );
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.evaluate(() =>
+    navigator.clipboard.write([
+      new ClipboardItem({
+        "text/plain": new Blob(["helpful"], { type: "text/plain" }),
+        "text/html": new Blob(["<b>helpful</b>"], { type: "text/html" }),
+      }),
+    ]),
+  );
+  await paragraph.focus();
+  await paragraph.evaluate((element) => {
+    element.ownerDocument.getSelection()!.setBaseAndExtent(
+      element.firstChild!,
+      "I build ".length,
+      element.firstChild!,
+      "I build clear".length,
+    );
+  });
+  await page.keyboard.press("Control+V");
+  await expect(paragraph).toHaveText(
+    "I build helpful tools for people who are learning.",
+  );
+  await expect(paragraph.locator("*")).toHaveCount(0);
+});
+
+test("publish opens a read-only preview and returns to editing", async ({ page }) => {
+  const { id, canvas } = await completeManualOnboarding(page);
+  await page.goto(`/publish/${id}`);
+  const thumbnail = page.locator(".publish-preview .portfolio-thumbnail");
+  await expect(thumbnail.locator("h1")).toHaveText("Software engineering student");
+  await expect(thumbnail.locator("[inert]")).toHaveCount(1);
+  await page.getByRole("link", { name: "Open full preview in editor" }).click();
+  const preview = page.frameLocator('iframe[title="Portfolio preview"]');
+  await expect(preview.getByRole("heading", { name: "Software engineering student" })).toBeVisible();
+  await expect(preview.locator('[contenteditable="true"]')).toHaveCount(0);
+  await page.getByRole("button", { name: "Back to editor" }).click();
+  await expect(canvas.locator('h1[contenteditable="true"]')).toBeVisible();
+});
+
 test("editor mobile preview and local website exports work", async ({
   page,
 }, testInfo) => {
@@ -235,6 +328,13 @@ test("editor mobile preview and local website exports work", async ({
     fullPage: false,
   });
 
+  const exportRequests: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (/\/assets\/(?:export|jszip(?:\.min)?)-[^/]+\.js$/.test(path)) {
+      exportRequests.push(path);
+    }
+  });
   await page.goto(`/publish/${id}`);
   await expect(page.getByText("Ready to share")).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
@@ -249,10 +349,38 @@ test("editor mobile preview and local website exports work", async ({
   });
   await page.getByText("Advanced options", { exact: true }).click();
   await expect(page.getByText("Export your website")).toBeVisible();
+  expect(exportRequests).toEqual([]);
   const websiteDownload = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download website" }).click();
   await expect((await websiteDownload).suggestedFilename()).toMatch(/\.zip$/);
+  expect(exportRequests).toEqual(
+    expect.arrayContaining([
+      expect.stringMatching(/\/assets\/export-/),
+      expect.stringMatching(/\/assets\/jszip/),
+    ]),
+  );
+  const websitePath = testInfo.outputPath("local-website.zip");
+  await (await websiteDownload).saveAs(websitePath);
+  const website = await JSZip.loadAsync(await readFile(websitePath));
+  expect(await website.file("index.html")?.async("string")).toContain(
+    "Software engineering student",
+  );
+  expect(website.file("assets/portfolio.css")).toBeTruthy();
+  expect(website.file("portfolio.json")).toBeTruthy();
   const sourceDownload = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download editable source" }).click();
   await expect((await sourceDownload).suggestedFilename()).toMatch(/\.zip$/);
+  const sourcePath = testInfo.outputPath("local-source.zip");
+  await (await sourceDownload).saveAs(sourcePath);
+  const source = await JSZip.loadAsync(await readFile(sourcePath));
+  expect(await source.file("studio-export.json")?.async("string")).toContain(
+    "Software engineering student",
+  );
+  await expect(
+    page.getByText("Editable source export downloaded."),
+  ).toBeVisible();
+  await page.screenshot({
+    path: testInfo.outputPath("publish-export-complete.png"),
+    fullPage: true,
+  });
 });
