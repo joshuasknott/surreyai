@@ -90,6 +90,12 @@ test('AI homepage committee preserves roster, portraits, hierarchy and responsiv
   await expect(portraits).toHaveCount(14);
   await expectPortraitsLoaded(portraits);
 
+  const teamPortraits = teamCards.locator('img.flow-committee__portrait');
+  await expect(teamPortraits).toHaveCount(11);
+  for (const portrait of await teamPortraits.all()) {
+    expect(await portrait.evaluate((image: HTMLImageElement) => [image.naturalWidth, image.naturalHeight])).toEqual([160, 160]);
+  }
+
   const motionDuration = await section.evaluate((element) => {
     const maxDurationMs = (value: string) => Math.max(...value.split(',').map((part) => {
       const number = Number.parseFloat(part);
